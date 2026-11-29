@@ -1,10 +1,19 @@
 -- ================================================
 -- Script: coding.lua
--- Description: Configures autocompletion via Blink.cmp while keeping standard Vim editing mechanics pure.
+-- Description: Configures autocompletion via Blink.cmp and auto-closing paired characters via Mini.pairs.
 -- ================================================
 
 return {
-	-- 1. Blink.cmp (Ultra-fast Rust-backed Autocomplete Engine)
+	-- 1. Mini.pairs (Auto-close brackets, quotes, and parentheses)
+	{
+		"echasnovski/mini.pairs",
+		event = "VeryLazy",
+		opts = {
+			modes = { insert = true, command = false, terminal = false },
+		},
+	},
+
+	-- 2. Blink.cmp (Ultra-fast Rust-backed Autocomplete Engine)
 	{
 		"saghen/blink.cmp",
 		version = "*",
