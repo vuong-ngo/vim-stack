@@ -24,6 +24,8 @@ return {
 				treesitter = true,
 				which_key = true,
 				native_lsp = { enabled = true },
+				dap = true,
+				dap_ui = true,
 			},
 			custom_highlights = function(colors)
 				return {
@@ -275,6 +277,30 @@ return {
 				tab_separator = { fg = "#3f3f46", bg = "NONE" },
 				tab_separator_selected = { fg = "#3f3f46", bg = "NONE" },
 			},
+		},
+	},
+
+	-- 4. Color Highlighting (Hex, RGB, HSL, CSS Variables & Tailwind)
+	{
+		"brenoprata10/nvim-highlight-colors",
+		event = { "BufReadPost", "BufNewFile" },
+		cmd = { "HighlightColors" },
+		keys = {
+			{ "<leader>uc", "<cmd>HighlightColors Toggle<cr>", desc = "Toggle Color Highlighting" },
+		},
+		opts = {
+			render = "virtual", -- 'virtual': display a small colored square inline beside color codes without altering text background
+			virtual_symbol = "■",
+			virtual_symbol_prefix = "",
+			virtual_symbol_suffix = " ",
+			virtual_symbol_position = "inline",
+			enable_hex = true,
+			enable_short_hex = true,
+			enable_rgb = true,
+			enable_hsl = true,
+			enable_var_usage = true,
+			enable_named_colors = true,
+			enable_tailwind = true,
 		},
 	},
 }

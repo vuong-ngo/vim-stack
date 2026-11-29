@@ -66,17 +66,6 @@ map("n", "<leader>fb", function()
 end, "Open Buffers")
 
 -- ------------------------------------------------------------
--- 2. WINDOW SPLITS & NAVIGATION
--- ------------------------------------------------------------
-map("n", "<C-h>", "<C-w>h", "Move Left Window")
-map("n", "<C-j>", "<C-w>j", "Move Down Window")
-map("n", "<C-k>", "<C-w>k", "Move Up Window")
-map("n", "<C-l>", "<C-w>l", "Move Right Window")
-
-map("n", "<leader>|", "<cmd>vsplit<CR>", "Split Vertically")
-map("n", "<leader>-", "<cmd>split<CR>", "Split Horizontally")
-
--- ------------------------------------------------------------
 -- 3. INTEGRATED TERMINAL
 -- ------------------------------------------------------------
 -- Toggle Floating Terminal (Ctrl+/, <C-_> fallback, or <leader>ft)
@@ -122,11 +111,32 @@ local function format_document()
 end
 
 map({ "n", "v" }, "<leader>cf", format_document, "Format Document")
-map("n", "<leader>uf", function()
-	vim.g.autoformat = not vim.g.autoformat
-	vim.notify(
-		"Format on save: " .. (vim.g.autoformat and "ON" or "OFF"),
-		vim.log.levels.INFO,
-		{ title = "Formatting" }
-	)
-end, "Toggle Format on Save")
+
+-- ------------------------------------------------------------
+-- 5. DIAGNOSTICS & SYMBOLS
+-- ------------------------------------------------------------
+-- Workspace Diagnostics (<leader>xx)
+map("n", "<leader>xx", function()
+	Snacks.picker.diagnostics()
+end, "Workspace Diagnostics")
+
+-- Current Buffer Diagnostics (<leader>xd)
+map("n", "<leader>xd", function()
+	Snacks.picker.diagnostics_buffer()
+end, "Buffer Diagnostics")
+
+-- Line Diagnostics Float (<leader>cd)
+map("n", "<leader>cd", function()
+	vim.diagnostic.open_float({ border = "rounded" })
+end, "Line Diagnostic Details")
+
+-- Document Symbols / Outline (<leader>ss)
+map("n", "<leader>ss", function()
+	Snacks.picker.lsp_symbols()
+end, "Document Symbols (Outline)")
+
+-- Workspace Symbols (<leader>sS)
+map("n", "<leader>sS", function()
+	Snacks.picker.lsp_workspace_symbols()
+end, "Workspace Symbols")
+

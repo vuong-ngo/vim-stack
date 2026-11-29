@@ -42,8 +42,7 @@ vim.opt.smartindent = true
 vim.opt.shiftround = true
 
 -- Code Formatting:
--- 1. Format-on-save is OFF by default (saves without altering spacing)
---    Use <leader>cf to format explicitly; toggle autoformat on save with <leader>uf when desired.
+-- 1. Format-on-demand via <leader>cf (saves without altering spacing)
 vim.g.autoformat = false
 
 -- 2. Respect project .editorconfig rules (indent_size, tab_width, end_of_line)
