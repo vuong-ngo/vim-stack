@@ -1,6 +1,6 @@
 -- ================================================
 -- Script: viewers.lua
--- Description: Configures specialized data and document visualizers, including CsvView.nvim for tabular CSV/TSV spreadsheet grids with sticky headers and safe size guards, and Render-Markdown.nvim for formatted tables and callouts.
+-- Description: Configures specialized data visualizers, including CsvView.nvim for tabular CSV/TSV spreadsheet grids with sticky headers and safe size guards.
 -- ================================================
 
 local MAX_SAFE_CSV_SIZE = 2 * 1024 * 1024 -- 2.0 MB limit to prevent freezing on massive datasets
@@ -132,26 +132,6 @@ return {
 				end,
 				desc = "Open Large CSV in Fast Pager",
 			},
-		},
-	},
-
-	-- 2. Markdown Visual Decorator (Tables with rounded borders, Callouts, Checkboxes)
-	{
-		"MeanderingProgrammer/render-markdown.nvim",
-		dependencies = { "nvim-treesitter/nvim-treesitter" },
-		ft = { "markdown" },
-		opts = {
-			file_types = { "markdown" },
-			pipe_table = {
-				enabled = true,
-				preset = "round",
-				style = "full",
-				cell = "padded",
-				padding = 1,
-			},
-		},
-		keys = {
-			{ "<leader>um", "<cmd>RenderMarkdown toggle<cr>", desc = "Toggle Markdown Render" },
 		},
 	},
 }

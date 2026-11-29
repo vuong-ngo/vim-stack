@@ -121,18 +121,12 @@ return {
 		end,
 	},
 
-	-- 6. Conform (On-demand formatting via <leader>cf, optional format-on-save via <leader>uf)
+	-- 6. Conform (On-demand formatting via <leader>cf)
 	{
 		"stevearc/conform.nvim",
-		event = { "BufWritePre" },
 		cmd = { "ConformInfo" },
 		opts = {
 			formatters_by_ft = {},
-			format_on_save = function()
-				if vim.g.autoformat then
-					return { timeout_ms = 500, lsp_format = "fallback" }
-				end
-			end,
 		},
 	},
 }
