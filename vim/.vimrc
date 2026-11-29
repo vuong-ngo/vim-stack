@@ -106,6 +106,21 @@ highlight PmenuThumb term=NONE cterm=NONE gui=NONE guibg=#3f3f46 ctermbg=238
 highlight clear WildMenu
 highlight WildMenu term=bold cterm=bold gui=bold guibg=#3f3f46 ctermbg=238 guifg=#cdd6f4 ctermfg=253
 
+highlight clear MatchParen
+highlight MatchParen term=bold cterm=bold gui=bold guibg=#45475a guifg=#89dceb ctermbg=239 ctermfg=117
+highlight clear SignColumn
+highlight SignColumn term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#71717a ctermfg=243
+highlight clear FoldColumn
+highlight FoldColumn term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#71717a ctermfg=243
+highlight clear Folded
+highlight Folded term=NONE cterm=NONE gui=italic guibg=#24273a ctermbg=235 guifg=#9399b2 ctermfg=247
+highlight clear NonText
+highlight NonText term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#3f3f46 ctermfg=238
+highlight clear EndOfBuffer
+highlight EndOfBuffer term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#3f3f46 ctermfg=238
+highlight clear SpecialKey
+highlight SpecialKey term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#585b70 ctermfg=240
+
 " --- Netrw File Explorer ---
 highlight clear Directory
 highlight Directory term=bold cterm=bold gui=bold guifg=#89dceb ctermfg=117
@@ -292,10 +307,6 @@ let g:netrw_browse_split = 0    " Open files in current window
 let g:netrw_winsize = 20        " Explorer width 20%
 let g:netrw_hide = 0            " Show hidden (dot) and ignored files by default
 let g:netrw_list_hide = ''      " Clear hide filter to display all files
-
-" ============================================================
-" --- 7. SPECIAL KEYBINDINGS (ESSENTIALS ONLY) ---
-" ============================================================
 
 " --- Clear Search Highlight ---
 nnoremap <silent> <Esc> :nohlsearch<CR><Esc>

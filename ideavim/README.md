@@ -35,13 +35,10 @@ Any shortcut formatted as `<leader>x` means: press `Space`, then `x`.
 
 Pure Vim motions (`j`, `k`, `<`, `>`, `gi`) retain their vanilla behavior, while `H` / `L` switch tabs to stay synchronized with Vim and Neovim.
 
-### File Explorer, Search & Navigation
+### Search & Navigation
 | Shortcut | Mode | Action | JetBrains Action ID |
 | :--- | :---: | :--- | :--- |
 | `H` / `L` | Normal | Switch to previous / next editor tab | `PreviousTab` / `NextTab` |
-| `<leader>e` | Normal | Toggle Project / Files sidebar | `:NERDTreeToggle` |
-| `l` (in explorer) | Normal | Expand directory / Open file & focus editor | `NERDTree` |
-| `h` (in explorer) | Normal | Jump to parent directory | `NERDTree` |
 | `Ctrl + P` / `<leader>ff` | Normal | Find files across project | `GotoFile` |
 | `<leader>fg` | Normal | Live Grep / Find in path | `FindInPath` |
 | `<leader>fr` | Normal | Recent files popup | `RecentFiles` |
@@ -52,10 +49,6 @@ Pure Vim motions (`j`, `k`, `<`, `>`, `gi`) retain their vanilla behavior, while
 ### Splits & Window Management
 | Shortcut | Mode | Action | JetBrains Action ID |
 | :--- | :---: | :--- | :--- |
-| `<leader>\|` | Normal | Vertical split | `SplitVertically` |
-| `<leader>-` | Normal | Horizontal split | `SplitHorizontally` |
-| `Ctrl + h` / `Ctrl + l` | Normal | Navigate between Explorer & Code / splits | `VimEverywhere` / `<C-w>h/l` |
-| `Ctrl + j` / `Ctrl + k` | Normal | Navigate splits / bottom tool windows | `VimEverywhere` / `<C-w>j/k` |
 | `Ctrl + w w` | Normal | Cycle between windows / explorer | `<C-w>w` |
 | `Ctrl + Arrows` | Normal | Resize active split window | `ResizeToolWindow*` |
 

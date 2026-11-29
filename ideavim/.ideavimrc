@@ -6,10 +6,6 @@
 " --- 1. SHORTCUT DELEGATION & LEADER KEY ---
 " Ensure IdeaVim handles these key combinations instead of IDE hijacking
 sethandler <Space> a:vim
-sethandler <C-h> a:vim
-sethandler <C-j> a:vim
-sethandler <C-k> a:vim
-sethandler <C-l> a:vim
 sethandler <C-w> a:vim
 
 " Clear default Space cursor motion before setting leader
@@ -48,13 +44,8 @@ set commentary            " Enable native commentary (gcc, gc)
 set argtextobj            " Enable argument text objects (cia, daa)
 set highlightedyank       " Highlight yanked text briefly
 
-" --- Tool Window & Split Navigation (Vim-parity across Explorer & Code) ---
-set VimEverywhere          " Navigate seamlessly across splits & docked tool windows (Explorer, Terminal)
-
-" --- NERDTree File Explorer Navigation ---
-set NERDTree
-let g:NERDTreeMapActivateNode = 'l'  " l: expand directory / open file
-let g:NERDTreeMapJumpParent    = 'h'  " h: jump to parent directory
+" --- Tool Window & Split Navigation ---
+set VimEverywhere          " Navigate seamlessly across splits & docked tool windows (Terminal, etc.)
 
 " ============================================================
 " --- 4. SYNCHRONIZED KEYBINDINGS ---
@@ -64,9 +55,6 @@ let g:NERDTreeMapJumpParent    = 'h'  " h: jump to parent directory
 " --- Tab / Buffer Navigation (Synced with Vim & Neovim) ---
 nmap H <Action>(PreviousTab)
 nmap L <Action>(NextTab)
-
-" --- File Explorer & Quick Search ---
-nmap <leader>e :NERDTreeToggle<CR>
 
 " Quick File Finder (Ctrl + P or <leader>ff)
 nmap <C-p> <Action>(GotoFile)
@@ -86,20 +74,6 @@ nmap <leader>sr <Action>(ReplaceInPath)
 
 " Clear Search Highlight (<Esc>)
 nnoremap <Esc> :nohlsearch<CR>
-
-" --- Window Splits & Navigation (Ctrl + h/j/k/l & Ctrl + w) ---
-nmap <leader>\| <Action>(SplitVertically)
-nmap <leader>- <Action>(SplitHorizontally)
-
-" Navigate between splits & tool windows (Explorer <-> Main Code Editor)
-" With VimEverywhere enabled:
-" - In Editor: <C-h> / <C-w>h navigates left into Explorer (Project View) or left split
-" - In Explorer: <C-l> / <C-w>l navigates right into Main Code Editor
-" - Up / Down: <C-k> / <C-w>k and <C-j> / <C-w>j move between vertical splits / bottom terminal
-nnoremap <C-h> <C-w>h
-nnoremap <C-j> <C-w>j
-nnoremap <C-k> <C-w>k
-nnoremap <C-l> <C-w>l
 
 " Standard Vim window cycling (<C-w>w / <C-w><C-w>)
 nnoremap <C-w>w <C-w>w
