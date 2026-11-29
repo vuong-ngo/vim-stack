@@ -50,15 +50,12 @@ The leader key is set to **`Space`** across all editors (Minimal Vim, Neovim, an
 | Key combination | Mode | Minimal Vim (`vim`) | Neovim (`nvim`) | IdeaVim (`ideavim`) | Behavior Description |
 | :--- | :---: | :--- | :--- | :--- | :--- |
 | **`H` / `L`** | Normal | `SmartBufferPrev/Next()` | `BufferLineCyclePrev/Next` | `PreviousTab` / `NextTab` | Switches to Previous / Next Buffer |
-| **`<leader>e`** | Normal | `:Lexplore` (netrw) | `Snacks.explorer()` | `:NERDTreeToggle` | Toggles the sidebar file explorer |
-| **`<leader>ff`** *(or `Ctrl + P` in IDE)* | Normal | `:find ` (recursive wildmenu) | `Snacks.picker.files()` | `GotoFile` | Opens fuzzy file finder |
-| **`<leader>fb`** | Normal | `:ls` + `:b` | `Snacks.picker.buffers()` | `Switcher` | Browse & switch open buffers |
+| **`<leader>e`** | Normal | *Not bound* | `Snacks.explorer()` | *Not bound* | Toggles the sidebar file explorer |
+| **`Ctrl + P` / `<leader>ff`** | Normal | *Via `:find`* | `Snacks.picker.files()` | `GotoFile` | Opens fuzzy file finder |
+| **`<leader>fb`** | Normal | *Via `:ls` + `:b`* | `Snacks.picker.buffers()` | `Switcher` | Browse & switch open buffers |
 | **`<leader>fg`** | Normal | *Via terminal / `:vimgrep`* | `Snacks.picker.grep()` | `FindInPath` | Searches text in project (Live Grep) |
 | **`<leader>fr`** | Normal | *Via `:browse oldfiles`* | `Snacks.picker.recent()` | `RecentFiles` | Browse recent files |
 | **`<leader>sr`** | Normal | *Via `:%s`* | *Via `:%s`* | `ReplaceInPath` | Global workspace search & replace |
-| **`<leader>\|`** | Normal | `:vsplit` | `:vsplit` | `SplitVertically` | Creates vertical split (side-by-side) |
-| **`<leader>-`** | Normal | `:split` | `:split` | `SplitHorizontally` | Creates horizontal split (stacked) |
-| **`Ctrl + h/j/k/l`** | Normal | `<C-w>h/j/k/l` | `<C-w>h/j/k/l` | `<C-w>h/j/k/l` | Navigate between split windows |
 | **`gcc` / `gc`** | Normal/Visual | Native `ToggleCommentNative()` | Native `gc` / `gcc` (Treesitter) | `set commentary` | Toggles comments with language syntax |
 | **`<leader>cf`** | Normal | `FormatDocumentNative()` (`gg=G`) | `conform.format()` | `ReformatCode` | Format current document |
 | **`<leader>ca`** | Normal | *Not bound* | `vim.lsp.buf.code_action()` | `ShowIntentionActions` | Show code actions / intentions |
@@ -70,7 +67,7 @@ The leader key is set to **`Space`** across all editors (Minimal Vim, Neovim, an
 | **`[d` / `]d`** | Normal | *Not bound* | Native `vim.diagnostic.jump()` | `GotoPrevious/NextError` | Jump to previous / next diagnostic |
 | **`<leader>cv`** | Normal | *Not bound* | `csvview.toggle()` | *Not bound* | Toggle CSV/TSV tabular grid |
 | **`<leader>cp`** | Normal | *Not bound* | Floating `less -S` | *Not bound* | Open massive CSV in fast Pager |
-| **`<leader>um`** | Normal | *Not bound* | `render-markdown.toggle()` | *Not bound* | Toggle Markdown rounded tables & callouts |
+| **`<leader>uc`** | Normal | *Not bound* | `HighlightColors.toggle()` | *Not bound* | Toggle inline color code highlighting |
 | **`Ctrl + /` / `<leader>ft`** | Normal/Term | *Not bound* | `Snacks.terminal()` | `ActivateTerminalToolWindow` | Toggles integrated terminal |
 | **`Esc`** | Normal | `:nohlsearch` | `:nohlsearch` | `:nohlsearch` | Clears search highlights |
 

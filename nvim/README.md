@@ -48,9 +48,10 @@ All plugin specifications reside strictly within `lua/plugins/` for automatic di
     └── plugins/             # Domain-specific plugin modules
         ├── ui.lua           # Theme (Catppuccin Mocha), Lualine statusline, Bufferline tabs
         ├── editor.lua       # Snacks suite (Explorer, Pickers, Terminal, Dashboard), Which-Key, GitSigns
-        ├── coding.lua       # Blink.cmp autocompletion
+        ├── coding.lua       # Blink.cmp autocompletion, Mini.pairs auto-close quotes/brackets
         ├── lsp.lua          # Treesitter, Mason + Mason-LSPConfig, LSPConfig, Conform
-        └── viewers.lua      # CSV/TSV spreadsheet table viewer & Markdown visual decorator
+        ├── dap.lua          # Interactive debugging (nvim-dap, DAP UI, Mason-nvim-dap)
+        └── viewers.lua      # CSV/TSV spreadsheet table viewer with frozen sticky headers
 ```
 
 ---
@@ -62,18 +63,22 @@ All plugin specifications reside strictly within `lua/plugins/` for automatic di
 | **Theme & UI**   | `catppuccin/nvim`           | Pastel colorscheme with 100% transparent terminal background                  |
 |                  | `nvim-lualine/lualine.nvim` | Bottom status bar with graphite powerline styling                             |
 |                  | `akinsho/bufferline.nvim`   | Top tab bar with flat buffer tabs                                             |
+|                  | `nvim-highlight-colors`     | Real-time color code highlighter (HEX, RGB, HSL, CSS vars, Tailwind)          |
 | **Workspace**    | `folke/snacks.nvim`         | Dashboard, file explorer, fuzzy pickers, floating terminal, bigfile optimizer |
 |                  | `folke/which-key.nvim`      | Keyboard shortcut popup guide                                                 |
 |                  | `lewis6991/gitsigns.nvim`   | In-editor Git gutter status indicators, line blame, and hunk preview          |
 | **Coding**       | `saghen/blink.cmp`          | Blazing-fast Rust-backed autocomplete engine with ghost text                  |
+|                  | `echasnovski/mini.pairs`    | Auto-close brackets, parentheses, and quotes                                  |
+| **Debugging**    | `mfussenegger/nvim-dap`     | Debug Adapter Protocol (DAP) core client with breakpoints and execution stepping |
+|                  | `rcarriga/nvim-dap-ui`      | Visual debugger layout (Variables, Call Stack, Breakpoints, Watchers, REPL)   |
+|                  | `mason-nvim-dap.nvim`       | Bridges Mason packages to DAP; install debug adapters directly via `:Mason`  |
 | **LSP & Syntax** | `nvim-treesitter`           | Abstract Syntax Tree highlighting (core parsers + on-demand install)         |
-|                  | `mason.nvim`                | In-editor package manager for language servers and tools                      |
+|                  | `mason.nvim`                | In-editor package manager for language servers, debuggers, and tools          |
 |                  | `mason-lspconfig.nvim`      | Bridges installed Mason language servers directly to Neovim LSP               |
 |                  | `neovim/nvim-lspconfig`     | Native LSP server configurations with `blink.cmp` capabilities                |
 |                  | `folke/lazydev.nvim`        | Lua API type definitions and completion for Neovim config editing             |
 | **Formatting**   | `stevearc/conform.nvim`     | Format-on-demand via `<leader>cf` with LSP fallback                           |
 | **Viewers**      | `hat0uma/csvview.nvim`      | Interactive tabular spreadsheet viewer for CSV/TSV                            |
-|                  | `render-markdown.nvim`      | Visual table borders, callouts, and checkboxes for Markdown                   |
 
 ---
 
@@ -92,21 +97,19 @@ Configured in `lua/plugins/viewers.lua` via `hat0uma/csvview.nvim`:
   - `<Shift + Enter>`: Jump to the previous row vertically.
 - **Massive Dataset Safety Guard:** Files larger than 2.0 MB automatically skip heavy rendering to preserve instant Neovim load speeds. Press `<leader>cp` to inspect large files in a fast terminal pager (`less -S`) without RAM overhead.
 
-### 2. Visual Markdown Decorator & Tables
+### 2. Interactive Debugging (DAP)
 
-Configured in `lua/plugins/viewers.lua` via `MeanderingProgrammer/render-markdown.nvim`:
+Configured in `lua/plugins/dap.lua`:
 
-- **Rounded Table Borders:** Automatically converts raw Markdown pipe tables (`| col1 | col2 |`) into formatted graphical tables with rounded corners (`╭`, `┬`, `╮`, `╰`, `┴`, `╯`).
-- **Callouts & Alerts:** Renders GitHub-style alerts (`[!NOTE]`, `[!TIP]`, `[!WARNING]`, `[!CAUTION]`) with custom icons and borders.
-- **Inline Checkboxes:** Interactive visual checkboxes for task lists (`[ ]` → `󰄱`, `[x]` → `󰄵`).
-- **Toggle Command:** Press `<leader>um` to toggle Markdown rendering on/off.
+- **Breakpoints & Stepping:** F-keys match standard debugging conventions (`F5`, `F9`, `F10`, `F11`, `F12`).
+- **Visual DAP UI:** Automatically opens split panels for Local Variables, Call Stack, Breakpoints, and Watch expressions when a session begins, and cleans them up upon exit.
+- **Direct Mason Integration:** Install any debugger directly via `:Mason` (e.g. `debugpy`, `codelldb`, `js-debug-adapter`, `delve`). `mason-nvim-dap` configures them automatically with zero boilerplate.
 
 ### 3. Code & Document Formatting
 
 Formatting is managed by `stevearc/conform.nvim` configured directly in `lua/plugins/lsp.lua`:
 
-- **Format-on-Save OFF by Default (`vim.g.autoformat = false`):** Saving files (`:w`) writes content as-is without altering indentation or causing unintended Git diff churn.
-- **On-Demand Formatting:** Press `<leader>cf` in normal or visual mode to format explicitly (falls back to LSP formatting when no external formatter is configured). Toggle autoformat on save anytime with `<leader>uf`.
+- **On-Demand Formatting Only:** Press `<leader>cf` in normal or visual mode to format explicitly (falls back to LSP formatting when no external formatter is configured). Saving files (`:w`) never alters spacing unexpectedly.
 - **Project Consistency (.editorconfig):** Strictly respects `.editorconfig` and project configuration files (`.prettierrc`, `pyproject.toml`, etc.) to guarantee formatting parity across repositories.
 - **Zero Language Hardcoding:** No bloat by default; add language-specific formatters to `formatters_by_ft` in `lua/plugins/lsp.lua` only when needed.
 
@@ -136,29 +139,37 @@ All custom shortcuts use `<Space>` as `<leader>`.
 | `<leader>fr` | Browse recent files                         |
 | `<leader>fb` | Browse open buffers                         |
 
-### Window Splits & Movement
-
-| Shortcut      | Action                           |
-| :------------ | :------------------------------- |
-| `<leader>\|`  | Split window vertically          |
-| `<leader>-`   | Split window horizontally        |
-| `<C-h>`       | Focus window to the left         |
-| `<C-j>`       | Focus window below               |
-| `<C-k>`       | Focus window above               |
-| `<C-l>`       | Focus window to the right        |
-
 ### Code Intelligence (LSP) & Formatting
 
-| Shortcut     | Action                                    |
-| :----------- | :---------------------------------------- |
-| `gd`         | Jump to definition                        |
-| `gr`         | Find references across project            |
-| `gI`         | Jump to implementation                    |
-| `K`          | Hover documentation / signature help      |
-| `<leader>ca` | Trigger code actions                      |
-| `<leader>rn` | Rename symbol workspace-wide              |
-| `<leader>cf` | Format current document                   |
+| Shortcut     | Action                                             |
+| :----------- | :------------------------------------------------- |
+| `gd`         | Jump to definition                                 |
+| `gr`         | Find references across project                     |
+| `gI`         | Jump to implementation                             |
+| `K`          | Hover documentation / signature help               |
+| `<leader>ca` | Trigger code actions                               |
+| `<leader>rn` | Rename symbol workspace-wide                       |
+| `<leader>cf` | Format current document                            |
+| `<leader>xx` | Workspace Diagnostics panel                        |
+| `<leader>xd` | Current buffer Diagnostics                         |
+| `<leader>cd` | Float line diagnostics detail                      |
+| `<leader>ss` | Document Symbols outline                           |
+| `<leader>sS` | Workspace Symbols search                           |
 
+### Interactive Debugging (DAP)
+
+| Shortcut                | Action                                  |
+| :---------------------- | :-------------------------------------- |
+| `<F5>` / `<leader>dc`   | Start / Continue debugging              |
+| `<F9>` / `<leader>db`   | Toggle breakpoint                       |
+| `<F10>` / `<leader>do`  | Step over                               |
+| `<F11>` / `<leader>di`  | Step into                               |
+| `<F12>` / `<leader>dO`  | Step out                                |
+| `<S-F5>` / `<leader>dt` | Stop / Terminate debug session          |
+| `<leader>dB`            | Set conditional breakpoint              |
+| `<leader>du`            | Toggle Debugger UI (Variables, Stacks)  |
+| `<leader>dr`            | Toggle Debug REPL console               |
+| `<leader>dl`            | Re-run last debug session               |
 
 ### Comments (Built-in)
 
@@ -167,13 +178,13 @@ All custom shortcuts use `<Space>` as `<leader>`.
 | `gcc`           | Toggle line comment              |
 | `gc` *(visual)* | Toggle comment on selected block |
 
-### Specialized Viewers & Terminal
+### Specialized Viewers, UI & Terminal
 
 | Shortcut               | Action                                            |
 | :--------------------- | :------------------------------------------------ |
 | `<leader>cv`           | Toggle CSV/TSV tabular grid view                  |
 | `<leader>cp`           | Open large CSV in fast floating pager (`less -S`) |
-| `<leader>um`           | Toggle visual Markdown rendering                  |
+| `<leader>uc`           | Toggle color code highlighting on/off             |
 | `<C-/>` / `<leader>ft` | Toggle floating integrated terminal               |
 
 ---
