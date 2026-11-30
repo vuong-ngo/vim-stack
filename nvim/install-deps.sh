@@ -1,36 +1,37 @@
 #!/usr/bin/env bash
-# Core Neovim runtime and package dependencies installer (Arch, Debian/Ubuntu, Fedora, macOS)
+# Minimal Neovim essential runtime dependencies installer
 set -euo pipefail
 
 SUDO=""
 [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1 && SUDO="sudo"
 
+# Detect clipboard tool based on session type (Wayland vs X11)
+CLIPBOARD_PKG="wl-clipboard"
+if [ "${XDG_SESSION_TYPE:-}" = "x11" ] || ([ -n "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]); then
+	CLIPBOARD_PKG="xclip"
+fi
+
+echo "==> Installing minimal essential runtime dependencies..."
+
 if command -v pacman >/dev/null 2>&1; then
-	echo "==> Installing core Neovim dependencies via pacman..."
 	$SUDO pacman -S --needed --noconfirm \
-		neovim git ripgrep fd curl unzip base-devel \
-		wl-clipboard xclip nodejs npm python python-pip
+		neovim git ripgrep fd curl unzip "$CLIPBOARD_PKG"
 
 elif command -v apt-get >/dev/null 2>&1; then
-	echo "==> Installing core Neovim dependencies via apt..."
 	$SUDO apt-get update -y
 	$SUDO apt-get install -y \
-		neovim git ripgrep fd-find curl unzip build-essential \
-		wl-clipboard xclip nodejs npm python3 python3-pip python3-venv
+		neovim git ripgrep fd-find curl unzip "$CLIPBOARD_PKG"
 
 elif command -v dnf >/dev/null 2>&1; then
-	echo "==> Installing core Neovim dependencies via dnf..."
 	$SUDO dnf install -y \
-		neovim git ripgrep fd-find curl unzip @development-tools \
-		wl-clipboard xclip nodejs npm python3 python3-pip
+		neovim git ripgrep fd-find curl unzip "$CLIPBOARD_PKG"
 
 elif [ "$(uname -s)" = "Darwin" ] && command -v brew >/dev/null 2>&1; then
-	echo "==> Installing core Neovim dependencies via Homebrew..."
-	brew install neovim git ripgrep fd curl unzip node python3
+	brew install neovim git ripgrep fd curl unzip
 
 else
 	echo "Error: Unsupported package manager. Please install core dependencies manually:" >&2
-	echo "neovim, git, ripgrep, fd, curl, unzip, gcc/make, wl-clipboard/xclip, nodejs, npm, python3" >&2
+	echo "neovim, git, ripgrep, fd, curl, unzip, wl-clipboard/xclip" >&2
 	exit 1
 fi
 
@@ -38,7 +39,6 @@ fi
 if ! command -v fd >/dev/null 2>&1 && command -v fdfind >/dev/null 2>&1; then
 	mkdir -p "$HOME/.local/bin"
 	ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
-	echo "==> Linked $(command -v fdfind) to $HOME/.local/bin/fd"
 fi
 
-echo "==> Core dependencies installed successfully!"
+echo "==> Minimal dependencies installed successfully!"
