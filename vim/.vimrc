@@ -121,34 +121,6 @@ highlight EndOfBuffer term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guif
 highlight clear SpecialKey
 highlight SpecialKey term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#585b70 ctermfg=240
 
-" --- Netrw File Explorer ---
-highlight clear Directory
-highlight Directory term=bold cterm=bold gui=bold guifg=#89dceb ctermfg=117
-highlight clear netrwDir
-highlight netrwDir term=bold cterm=bold gui=bold guifg=#89dceb ctermfg=117
-highlight netrwClassify guifg=#7f849c ctermfg=245
-highlight netrwLink guifg=#94e2d5 ctermfg=115
-highlight netrwSymLink guifg=#94e2d5 ctermfg=115 gui=italic
-highlight netrwExe guifg=#a6e3a1 ctermfg=150
-highlight netrwTreeBar guifg=#45475a ctermfg=239
-highlight netrwTimeDate guifg=#6c7086 ctermfg=243
-highlight netrwSizeDate guifg=#fab387 ctermfg=216
-
-highlight clear MatchParen
-highlight MatchParen term=bold cterm=bold gui=bold guibg=#45475a guifg=#89dceb ctermbg=239 ctermfg=117
-highlight clear SignColumn
-highlight SignColumn term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#71717a ctermfg=243
-highlight clear FoldColumn
-highlight FoldColumn term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#71717a ctermfg=243
-highlight clear Folded
-highlight Folded term=NONE cterm=NONE gui=italic guibg=#24273a ctermbg=235 guifg=#9399b2 ctermfg=247
-highlight clear NonText
-highlight NonText term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#3f3f46 ctermfg=238
-highlight clear EndOfBuffer
-highlight EndOfBuffer term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#3f3f46 ctermfg=238
-highlight clear SpecialKey
-highlight SpecialKey term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#585b70 ctermfg=240
-
 " --- Top Buffer Tabline (100% Transparent Style Matching Neovim Bufferline) ---
 highlight clear TabLine
 highlight TabLine term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#a1a1aa ctermfg=248
@@ -300,14 +272,6 @@ set incsearch                   " Search incrementally as characters are typed
 set splitbelow                  " Horizontal split opens below
 set splitright                  " Vertical split opens right
 
-" --- 6. NETRW FILE EXPLORER ---
-let g:netrw_banner = 0          " Hide top banner
-let g:netrw_liststyle = 3       " Tree view
-let g:netrw_browse_split = 0    " Open files in current window
-let g:netrw_winsize = 20        " Explorer width 20%
-let g:netrw_hide = 0            " Show hidden (dot) and ignored files by default
-let g:netrw_list_hide = ''      " Clear hide filter to display all files
-
 " --- Clear Search Highlight ---
 nnoremap <silent> <Esc> :nohlsearch<CR><Esc>
 
@@ -342,6 +306,17 @@ endfunction
 
 nnoremap <silent> H :call SmartBufferPrev()<CR>
 nnoremap <silent> L :call SmartBufferNext()<CR>
+
+" --- Quickfix List Navigation ---
+nnoremap <silent> [q :cprev<CR>
+nnoremap <silent> ]q :cnext<CR>
+nnoremap <silent> <leader>qo :copen<CR>
+nnoremap <silent> <leader>qc :cclose<CR>
+
+" --- Terminal Mode Escape ---
+if has('terminal')
+    tnoremap <Esc><Esc> <C-\><C-n>
+endif
 
 " --- Document Formatting (<leader>cf) ---
 function! FormatDocumentNative() abort
