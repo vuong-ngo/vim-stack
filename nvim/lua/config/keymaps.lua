@@ -68,16 +68,16 @@ end, "Open Buffers")
 -- ------------------------------------------------------------
 -- 3. INTEGRATED TERMINAL
 -- ------------------------------------------------------------
--- Toggle Floating Terminal (Ctrl+/, <C-_> fallback, or <leader>ft)
+-- Quick escape from Terminal Mode to Normal Mode (<Esc><Esc>)
+map("t", "<Esc><Esc>", "<C-\\><C-n>", "Exit Terminal Mode")
+
+-- Toggle Floating Terminal (Ctrl+/, <C-_> fallback)
 map({ "n", "t" }, "<C-/>", function()
 	Snacks.terminal()
 end, "Toggle Integrated Terminal")
 map({ "n", "t" }, "<C-_>", function()
 	Snacks.terminal()
 end, "which_key_ignore")
-map("n", "<leader>ft", function()
-	Snacks.terminal()
-end, "Toggle Integrated Terminal")
 
 -- ------------------------------------------------------------
 -- 4. LSP, DIAGNOSTICS & FORMATTING
@@ -139,4 +139,28 @@ end, "Document Symbols (Outline)")
 map("n", "<leader>sS", function()
 	Snacks.picker.lsp_workspace_symbols()
 end, "Workspace Symbols")
+
+-- Toggle LSP Inlay Hints (<leader>uh)
+map("n", "<leader>uh", function()
+	if vim.lsp.inlay_hint then
+		local enabled = vim.lsp.inlay_hint.is_enabled()
+		vim.lsp.inlay_hint.enable(not enabled)
+		vim.notify(
+			"LSP Inlay Hints: " .. (not enabled and "ON" or "OFF"),
+			vim.log.levels.INFO,
+			{ title = "LSP" }
+		)
+	else
+		vim.notify("Inlay hints not supported in this Neovim version", vim.log.levels.WARN)
+	end
+end, "Toggle Inlay Hints")
+
+-- ------------------------------------------------------------
+-- 6. QUICKFIX LIST
+-- ------------------------------------------------------------
+map("n", "[q", "<cmd>cprev<CR>", "Previous Quickfix Item")
+map("n", "]q", "<cmd>cnext<CR>", "Next Quickfix Item")
+map("n", "<leader>qo", "<cmd>copen<CR>", "Open Quickfix List")
+map("n", "<leader>qc", "<cmd>cclose<CR>", "Close Quickfix List")
+
 
