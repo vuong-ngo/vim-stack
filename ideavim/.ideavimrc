@@ -93,9 +93,8 @@ vmap <C-x> <Action>($Cut)
 imap <C-v> <Action>($Paste)
 cmap <C-v> <Action>($Paste)
 
-" Integrated Terminal (<C-/> or <leader>ft)
+" Integrated Terminal (<C-/>)
 nmap <C-/> <Action>(ActivateTerminalToolWindow)
-nmap <leader>ft <Action>(ActivateTerminalToolWindow)
 
 " --- Code Actions, Formatting & LSP ---
 nmap <leader>ca <Action>(ShowIntentionActions)
