@@ -58,27 +58,27 @@ All plugin specifications reside strictly within `lua/plugins/` for automatic di
 
 ## 🧩 Plugin Ecosystem & Roles
 
-| Domain           | Plugin                      | Architectural Role & Capabilities                                             |
-| :--------------- | :-------------------------- | :---------------------------------------------------------------------------- |
-| **Theme & UI**   | `catppuccin/nvim`           | Pastel colorscheme with 100% transparent terminal background                  |
-|                  | `nvim-lualine/lualine.nvim` | Bottom status bar with graphite powerline styling                             |
-|                  | `akinsho/bufferline.nvim`   | Top tab bar with flat buffer tabs                                             |
-|                  | `nvim-highlight-colors`     | Real-time color code highlighter (HEX, RGB, HSL, CSS vars, Tailwind)          |
-| **Workspace**    | `folke/snacks.nvim`         | Dashboard, file explorer, fuzzy pickers, floating terminal, bigfile optimizer |
-|                  | `folke/which-key.nvim`      | Keyboard shortcut popup guide                                                 |
-|                  | `lewis6991/gitsigns.nvim`   | In-editor Git gutter status indicators, line blame, and hunk preview          |
-| **Coding**       | `saghen/blink.cmp`          | Blazing-fast Rust-backed autocomplete engine with ghost text                  |
-|                  | `echasnovski/mini.pairs`    | Auto-close brackets, parentheses, and quotes                                  |
+| Domain           | Plugin                      | Architectural Role & Capabilities                                                |
+| :--------------- | :-------------------------- | :------------------------------------------------------------------------------- |
+| **Theme & UI**   | `catppuccin/nvim`           | Pastel colorscheme with 100% transparent terminal background                     |
+|                  | `nvim-lualine/lualine.nvim` | Bottom status bar with graphite powerline styling                                |
+|                  | `akinsho/bufferline.nvim`   | Top tab bar with flat buffer tabs                                                |
+|                  | `nvim-highlight-colors`     | Real-time color code highlighter (HEX, RGB, HSL, CSS vars, Tailwind)             |
+| **Workspace**    | `folke/snacks.nvim`         | Dashboard, file explorer, fuzzy pickers, floating terminal, bigfile optimizer    |
+|                  | `folke/which-key.nvim`      | Keyboard shortcut popup guide                                                    |
+|                  | `lewis6991/gitsigns.nvim`   | In-editor Git gutter status indicators, line blame, and hunk preview             |
+| **Coding**       | `saghen/blink.cmp`          | Blazing-fast Rust-backed autocomplete engine with ghost text                     |
+|                  | `echasnovski/mini.pairs`    | Auto-close brackets, parentheses, and quotes                                     |
 | **Debugging**    | `mfussenegger/nvim-dap`     | Debug Adapter Protocol (DAP) core client with breakpoints and execution stepping |
-|                  | `rcarriga/nvim-dap-ui`      | Visual debugger layout (Variables, Call Stack, Breakpoints, Watchers, REPL)   |
-|                  | `mason-nvim-dap.nvim`       | Bridges Mason packages to DAP; install debug adapters directly via `:Mason`  |
-| **LSP & Syntax** | `nvim-treesitter`           | Abstract Syntax Tree highlighting (core parsers + on-demand install)         |
-|                  | `mason.nvim`                | In-editor package manager for language servers, debuggers, and tools          |
-|                  | `mason-lspconfig.nvim`      | Bridges installed Mason language servers directly to Neovim LSP               |
-|                  | `neovim/nvim-lspconfig`     | Native LSP server configurations with `blink.cmp` capabilities                |
-|                  | `folke/lazydev.nvim`        | Lua API type definitions and completion for Neovim config editing             |
-| **Formatting**   | `stevearc/conform.nvim`     | Format-on-demand via `<leader>cf` with LSP fallback                           |
-| **Viewers**      | `hat0uma/csvview.nvim`      | Interactive tabular spreadsheet viewer for CSV/TSV                            |
+|                  | `rcarriga/nvim-dap-ui`      | Visual debugger layout (Variables, Call Stack, Breakpoints, Watchers, REPL)      |
+|                  | `mason-nvim-dap.nvim`       | Bridges Mason packages to DAP; install debug adapters directly via `:Mason`      |
+| **LSP & Syntax** | `nvim-treesitter`           | Abstract Syntax Tree highlighting (core parsers + on-demand install)             |
+|                  | `mason.nvim`                | In-editor package manager for language servers, debuggers, and tools             |
+|                  | `mason-lspconfig.nvim`      | Bridges installed Mason language servers directly to Neovim LSP                  |
+|                  | `neovim/nvim-lspconfig`     | Native LSP server configurations with `blink.cmp` capabilities                   |
+|                  | `folke/lazydev.nvim`        | Lua API type definitions and completion for Neovim config editing                |
+| **Formatting**   | `stevearc/conform.nvim`     | Format-on-demand via `<leader>cf` with LSP fallback                              |
+| **Viewers**      | `hat0uma/csvview.nvim`      | Interactive tabular spreadsheet viewer for CSV/TSV                               |
 
 ---
 
@@ -141,42 +141,42 @@ All custom shortcuts use `<Space>` as `<leader>`.
 
 ### Code Intelligence (LSP) & Formatting
 
-| Shortcut     | Action                                             |
-| :----------- | :------------------------------------------------- |
-| `gd`         | Jump to definition                                 |
-| `gr`         | Find references across project                     |
-| `gI`         | Jump to implementation                             |
-| `K`          | Hover documentation / signature help               |
-| `<leader>ca` | Trigger code actions                               |
-| `<leader>rn` | Rename symbol workspace-wide                       |
-| `<leader>cf` | Format current document                            |
-| `<leader>xx` | Workspace Diagnostics panel                        |
-| `<leader>xd` | Current buffer Diagnostics                         |
-| `<leader>cd` | Float line diagnostics detail                      |
-| `<leader>ss` | Document Symbols outline                           |
-| `<leader>sS` | Workspace Symbols search                           |
+| Shortcut     | Action                               |
+| :----------- | :----------------------------------- |
+| `gd`         | Jump to definition                   |
+| `gr`         | Find references across project       |
+| `gI`         | Jump to implementation               |
+| `K`          | Hover documentation / signature help |
+| `<leader>ca` | Trigger code actions                 |
+| `<leader>rn` | Rename symbol workspace-wide         |
+| `<leader>cf` | Format current document              |
+| `<leader>xx` | Workspace Diagnostics panel          |
+| `<leader>xd` | Current buffer Diagnostics           |
+| `<leader>cd` | Float line diagnostics detail        |
+| `<leader>ss` | Document Symbols outline             |
+| `<leader>sS` | Workspace Symbols search             |
 
 ### Interactive Debugging (DAP)
 
-| Shortcut                | Action                                  |
-| :---------------------- | :-------------------------------------- |
-| `<F5>` / `<leader>dc`   | Start / Continue debugging              |
-| `<F9>` / `<leader>db`   | Toggle breakpoint                       |
-| `<F10>` / `<leader>do`  | Step over                               |
-| `<F11>` / `<leader>di`  | Step into                               |
-| `<F12>` / `<leader>dO`  | Step out                                |
-| `<S-F5>` / `<leader>dt` | Stop / Terminate debug session          |
-| `<leader>dB`            | Set conditional breakpoint              |
-| `<leader>du`            | Toggle Debugger UI (Variables, Stacks)  |
-| `<leader>dr`            | Toggle Debug REPL console               |
-| `<leader>dl`            | Re-run last debug session               |
+| Shortcut                | Action                                 |
+| :---------------------- | :------------------------------------- |
+| `<F5>` / `<leader>dc`   | Start / Continue debugging             |
+| `<F9>` / `<leader>db`   | Toggle breakpoint                      |
+| `<F10>` / `<leader>do`  | Step over                              |
+| `<F11>` / `<leader>di`  | Step into                              |
+| `<F12>` / `<leader>dO`  | Step out                               |
+| `<S-F5>` / `<leader>dt` | Stop / Terminate debug session         |
+| `<leader>dB`            | Set conditional breakpoint             |
+| `<leader>du`            | Toggle Debugger UI (Variables, Stacks) |
+| `<leader>dr`            | Toggle Debug REPL console              |
+| `<leader>dl`            | Re-run last debug session              |
 
 ### Comments (Built-in)
 
 | Shortcut        | Action                           |
 | :-------------- | :------------------------------- |
 | `gcc`           | Toggle line comment              |
-| `gc` *(visual)* | Toggle comment on selected block |
+| `gc` _(visual)_ | Toggle comment on selected block |
 
 ### Specialized Viewers, UI & Terminal
 
@@ -185,7 +185,20 @@ All custom shortcuts use `<Space>` as `<leader>`.
 | `<leader>cv`           | Toggle CSV/TSV tabular grid view                  |
 | `<leader>cp`           | Open large CSV in fast floating pager (`less -S`) |
 | `<leader>uc`           | Toggle color code highlighting on/off             |
-| `<C-/>` / `<leader>ft` | Toggle floating integrated terminal               |
+| `<leader>uh`           | Toggle LSP inlay type & parameter hints           |
+| `<C-/>`                | Toggle floating integrated terminal               |
+| `<Esc><Esc>`           | Exit terminal mode to normal mode (in terminal)   |
+
+### Quickfix List & Diagnostics
+
+| Shortcut     | Action                                       |
+| :----------- | :------------------------------------------- |
+| `[q` / `]q`  | Jump to previous / next item in quickfix     |
+| `<leader>qo` | Open quickfix list window                    |
+| `<leader>qc` | Close quickfix list window                   |
+| `<leader>xx` | Workspace diagnostics picker                 |
+| `<leader>xd` | Current buffer diagnostics picker            |
+| `<leader>cd` | Open floating line diagnostic details        |
 
 ---
 
@@ -199,16 +212,14 @@ chmod +x install-deps.sh
 ```
 
 **Required packages:**
+
 - `neovim` (0.10.0 or higher)
 - `git` (for Lazy.nvim plugin cloning)
 - `ripgrep` (for ultra-fast file/text searching)
 - `fd` (for directory/file discovery)
 - `curl` (for plugin and release downloads)
-- `unzip` (for Mason archive extraction)
-- `base-devel` / `build-essential` (C compiler for Treesitter parser compilation)
+- `unzip` (for archive extraction)
 - `wl-clipboard` / `xclip` (for system clipboard synchronization)
-- `nodejs` / `npm` (runtime for Mason language servers)
-- `python` / `python3` (runtime for Python language tools)
 
 ---
 
