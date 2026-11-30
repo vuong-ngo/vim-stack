@@ -32,7 +32,7 @@ return {
 				"markdown_inline",
 				"bash",
 			},
-			auto_install = false,
+			auto_install = true,
 			highlight = { enable = true },
 			indent = { enable = true },
 		},
@@ -76,6 +76,7 @@ return {
 			"neovim/nvim-lspconfig",
 		},
 		opts = {
+			ensure_installed = { "lua_ls", "bashls", "marksman" },
 			automatic_enable = true,
 		},
 	},
@@ -95,6 +96,8 @@ return {
 						},
 					},
 				},
+				bashls = {},
+				marksman = {},
 			},
 		},
 		config = function(_, opts)
@@ -118,6 +121,22 @@ return {
 					lspconfig[server].setup(server_opts)
 				end
 			end
+
+			-- Dynamic handler: any server installed via Mason is automatically configured with blink.cmp capabilities
+			local ok_mason_lsp, mason_lspconfig = pcall(require, "mason-lspconfig")
+			if ok_mason_lsp and mason_lspconfig.setup_handlers then
+				mason_lspconfig.setup_handlers({
+					function(server_name)
+						if opts.servers and opts.servers[server_name] then
+							return
+						end
+						local lspconfig = require("lspconfig")
+						lspconfig[server_name].setup({
+							capabilities = capabilities,
+						})
+					end,
+				})
+			end
 		end,
 	},
 
@@ -126,7 +145,13 @@ return {
 		"stevearc/conform.nvim",
 		cmd = { "ConformInfo" },
 		opts = {
-			formatters_by_ft = {},
+			formatters_by_ft = {
+				lua = { "stylua" },
+				sh = { "shfmt" },
+				bash = { "shfmt" },
+				markdown = { "prettier" },
+				["markdown.mdx"] = { "prettier" },
+			},
 		},
 	},
 }
