@@ -77,3 +77,17 @@ vim.opt.listchars = {
 	precedes = "❮",
 	nbsp = "␣",
 }
+
+-- Diagnostics display (prioritize errors, clean inline messages, detailed floats)
+vim.diagnostic.config({
+	severity_sort = true,
+	virtual_text = {
+		spacing = 4,
+		source = "if_many",
+		prefix = "●",
+	},
+	float = {
+		border = "rounded",
+		source = true,
+	},
+})

@@ -82,7 +82,7 @@ return {
 							vim.notify(
 								"Large CSV file ("
 									.. mb
-									.. "MB). Auto table rendering skipped to keep Neovim fast.\nUse <leader>cv to toggle manually or <leader>cp to inspect via fast Pager.",
+									.. "MB). Auto table rendering skipped to keep Neovim fast.\nUse <leader>uv to toggle manually or <leader>up to inspect via fast Pager.",
 								vim.log.levels.WARN,
 								{ title = "CSV Table View" }
 							)
@@ -98,7 +98,7 @@ return {
 		end,
 		keys = {
 			{
-				"<leader>cv",
+				"<leader>uv",
 				function()
 					local size = get_buf_size()
 					if size > 5 * 1024 * 1024 then
@@ -111,10 +111,11 @@ return {
 					end
 					vim.cmd("CsvViewToggle")
 				end,
-				desc = "Toggle CSV Table Grid View",
+				ft = { "csv", "tsv" },
+				desc = "Toggle CSV Table View",
 			},
 			{
-				"<leader>cp",
+				"<leader>up",
 				ft = { "csv", "tsv" },
 				function()
 					-- Open large CSV in floating terminal using less -S pager (smooth scrolling, zero RAM overhead)

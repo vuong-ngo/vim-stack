@@ -96,6 +96,17 @@ return {
 				end
 				return vim.list_contains({ "<C-V>", "V", "v" }, ctx.mode)
 			end,
+			spec = {
+				{ "<leader>c", group = "Code & Mason" },
+				{ "<leader>d", group = "Debug (DAP)" },
+				{ "<leader>f", group = "Find / Files" },
+				{ "<leader>g", group = "Git" },
+				{ "<leader>q", group = "Quickfix" },
+				{ "<leader>r", group = "Refactor / Rename" },
+				{ "<leader>s", group = "Symbols" },
+				{ "<leader>u", group = "UI & Viewers" },
+				{ "<leader>x", group = "Diagnostics" },
+			},
 		},
 	},
 
@@ -142,7 +153,7 @@ return {
 				map("n", "<leader>gb", function()
 					gs.blame_line({ full = true })
 				end, { desc = "Git Line Blame" })
-				map("n", "<leader>hp", gs.preview_hunk, { desc = "Preview Git Hunk" })
+				map("n", "<leader>gp", gs.preview_hunk, { desc = "Preview Git Hunk" })
 			end,
 		},
 	},

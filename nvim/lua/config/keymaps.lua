@@ -66,10 +66,10 @@ map("n", "<leader>fb", function()
 end, "Open Buffers")
 
 -- ------------------------------------------------------------
--- 3. INTEGRATED TERMINAL
+-- 2. INTEGRATED TERMINAL
 -- ------------------------------------------------------------
--- Quick escape from Terminal Mode to Normal Mode (<Esc><Esc>)
-map("t", "<Esc><Esc>", "<C-\\><C-n>", "Exit Terminal Mode")
+-- Note: Snacks.terminal natively provides double-<Esc> (term_normal) to exit
+-- Terminal Mode without adding a global timeoutlen delay to single <Esc> presses.
 
 -- Toggle Floating Terminal (Ctrl+/, <C-_> fallback)
 map({ "n", "t" }, "<C-/>", function()
@@ -80,8 +80,14 @@ map({ "n", "t" }, "<C-_>", function()
 end, "which_key_ignore")
 
 -- ------------------------------------------------------------
--- 4. LSP, DIAGNOSTICS & FORMATTING
+-- 3. LSP, DIAGNOSTICS & FORMATTING
 -- ------------------------------------------------------------
+-- Remove Neovim 0.11+/0.12 default gr* LSP prefix mappings so `gr` fires immediately
+for _, lhs in ipairs({ "grn", "gra", "grr", "gri", "grt", "grx" }) do
+	pcall(vim.keymap.del, "n", lhs)
+end
+pcall(vim.keymap.del, "x", "gra")
+
 map("n", "gd", function()
 	vim.lsp.buf.definition()
 end, "Goto Definition")
@@ -94,7 +100,7 @@ end, "Goto Implementation")
 map("n", "K", function()
 	vim.lsp.buf.hover()
 end, "Hover Documentation")
-map("n", "<leader>ca", function()
+map({ "n", "x" }, "<leader>ca", function()
 	vim.lsp.buf.code_action()
 end, "Code Action")
 map("n", "<leader>rn", function()
@@ -113,7 +119,7 @@ end
 map({ "n", "v" }, "<leader>cf", format_document, "Format Document")
 
 -- ------------------------------------------------------------
--- 5. DIAGNOSTICS & SYMBOLS
+-- 4. DIAGNOSTICS & SYMBOLS
 -- ------------------------------------------------------------
 -- Workspace Diagnostics (<leader>xx)
 map("n", "<leader>xx", function()
@@ -125,10 +131,22 @@ map("n", "<leader>xd", function()
 	Snacks.picker.diagnostics_buffer()
 end, "Buffer Diagnostics")
 
--- Line Diagnostics Float (<leader>cd)
-map("n", "<leader>cd", function()
+-- Line Diagnostics Float (<leader>xl)
+map("n", "<leader>xl", function()
 	vim.diagnostic.open_float({ border = "rounded" })
 end, "Line Diagnostic Details")
+
+-- Jump directly to previous / next Error ([e / ]e)
+local function jump_error(count)
+	vim.diagnostic.jump({ count = count, severity = vim.diagnostic.severity.ERROR })
+end
+
+map("n", "[e", function()
+	jump_error(-1)
+end, "Previous Error")
+map("n", "]e", function()
+	jump_error(1)
+end, "Next Error")
 
 -- Document Symbols / Outline (<leader>ss)
 map("n", "<leader>ss", function()
@@ -156,7 +174,7 @@ map("n", "<leader>uh", function()
 end, "Toggle Inlay Hints")
 
 -- ------------------------------------------------------------
--- 6. QUICKFIX LIST
+-- 5. QUICKFIX LIST
 -- ------------------------------------------------------------
 map("n", "[q", "<cmd>cprev<CR>", "Previous Quickfix Item")
 map("n", "]q", "<cmd>cnext<CR>", "Next Quickfix Item")

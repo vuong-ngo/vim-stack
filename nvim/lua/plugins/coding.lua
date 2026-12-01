@@ -35,6 +35,20 @@ return {
 			},
 			sources = {
 				default = { "lsp", "path", "snippets", "buffer" },
+				per_filetype = {
+					lua = { inherit_defaults = true, "lazydev" },
+				},
+				providers = {
+					lazydev = {
+						name = "LazyDev",
+						module = "lazydev.integrations.blink",
+						score_offset = 100,
+					},
+				},
+			},
+			signature = {
+				enabled = true,
+				window = { border = "rounded" },
 			},
 			completion = {
 				documentation = { auto_show = true, auto_show_delay_ms = 200 },

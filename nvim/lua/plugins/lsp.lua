@@ -16,36 +16,37 @@ return {
 		},
 	},
 
-	-- 2. Treesitter Syntax Highlighting
+	-- 2. Treesitter Syntax Highlighting (uses `main` branch for Neovim 0.12+)
 	{
 		"nvim-treesitter/nvim-treesitter",
+		branch = "main",
+		lazy = false,
 		build = ":TSUpdate",
-		event = { "BufReadPost", "BufNewFile" },
-		opts = {
-			ensure_installed = {
-				"lua",
-				"luadoc",
-				"vim",
-				"vimdoc",
-				"query",
-				"markdown",
-				"markdown_inline",
-				"bash",
-			},
-			auto_install = true,
-			highlight = { enable = true },
-			indent = { enable = true },
-		},
-		config = function(_, opts)
-			local ok_configs, configs = pcall(require, "nvim-treesitter.configs")
-			if ok_configs then
-				configs.setup(opts)
-			else
-				local ok_ts, ts = pcall(require, "nvim-treesitter")
-				if ok_ts and ts.setup then
-					ts.setup(opts)
+		config = function()
+			local ok_ts, ts = pcall(require, "nvim-treesitter")
+			if ok_ts and ts.setup then
+				ts.setup({})
+			end
+
+			if ok_ts and ts.install and vim.fn.executable("tree-sitter") == 1 then
+				local ensure = { "lua", "luadoc", "vim", "vimdoc", "query", "markdown", "markdown_inline", "bash" }
+				local installed = ts.get_installed and ts.get_installed() or {}
+				local missing = vim.tbl_filter(function(lang)
+					return not vim.tbl_contains(installed, lang)
+				end, ensure)
+				if #missing > 0 then
+					ts.install(missing)
 				end
 			end
+
+			vim.api.nvim_create_autocmd("FileType", {
+				group = vim.api.nvim_create_augroup("TreesitterFeatures", { clear = true }),
+				callback = function(ev)
+					if pcall(vim.treesitter.start, ev.buf) and ok_ts and ts.indentexpr then
+						vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+					end
+				end,
+			})
 		end,
 	},
 
@@ -84,6 +85,7 @@ return {
 	-- 5. Nvim-LSPConfig (Server configurations + Blink.cmp capabilities)
 	{
 		"neovim/nvim-lspconfig",
+		dependencies = { "saghen/blink.cmp" },
 		event = { "BufReadPost", "BufNewFile" },
 		opts = {
 			servers = {
