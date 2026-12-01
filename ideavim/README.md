@@ -59,7 +59,6 @@ Pure Vim motions (`j`, `k`, `<`, `>`, `gi`) retain their vanilla behavior, while
 | `<leader>rn` | Normal | Rename symbol across project | `RenameElement` |
 | `<leader>cf` | Normal | Reformat code | `ReformatCode` |
 | `gcc` / `gc` | Normal / Visual | Toggle comment line / block | `set commentary` |
-| `Ctrl + /` | Normal | Toggle Integrated Terminal | `ActivateTerminalToolWindow` |
 | `gd` | Normal | Go to Declaration / Definition | `GotoDeclaration` |
 | `gr` | Normal | Find Usages / References | `FindUsages` |
 | `gI` | Normal | Go to Implementation | `GotoImplementation` |
