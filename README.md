@@ -34,7 +34,7 @@ The project is split into three specialized workspaces:
 - **[`nvim/`](nvim/)**: Modern Neovim IDE setup (Domain-Driven architecture).
   - **[`init.lua`](nvim/init.lua)**: Standardized entry point orchestrating startup.
   - **[`lua/config/`](nvim/lua/config/)**: Core options, synchronized keymaps, and event autocmds.
-  - **[`lua/plugins/`](nvim/lua/plugins/)**: 5 clean domain modules (`ui`, `editor`, `coding`, `lsp`, `viewers`).
+  - **[`lua/plugins/`](nvim/lua/plugins/)**: 6 clean domain modules (`ui`, `editor`, `coding`, `lsp`, `dap`, `viewers`).
   - **[`install-deps.sh`](nvim/install-deps.sh)**: Comprehensive bash script installing OS runtimes (`ripgrep`, `fd`, compilers, unzip, clipboard, node, python).
   - **[`README.md`](nvim/README.md)**: Deep dive into the Neovim setup, viewers, and keybindings.
 - **[`ideavim/`](ideavim/)**: JetBrains IDEs IdeaVim integration.
@@ -66,11 +66,10 @@ The leader key is set to **`Space`** across all editors (Minimal Vim, Neovim, an
 | **`gI`**                      |    Normal     | _Not bound_                       | `vim.lsp.buf.implementation()`   | `GotoImplementation`         | Jump to implementation                           |
 | **`K`**                       |    Normal     | Keywordprg (`:help`)              | `vim.lsp.buf.hover()`            | `QuickJavaDoc`               | Quick documentation hover                        |
 | **`[d` / `]d`**               |    Normal     | _Not bound_                       | Native `vim.diagnostic.jump()`   | `GotoPrevious/NextError`     | Jump to previous / next diagnostic               |
-| **`<leader>cv`**              |    Normal     | _Not bound_                       | `csvview.toggle()`               | _Not bound_                  | Toggle CSV/TSV tabular grid                      |
-| **`<leader>cp`**              |    Normal     | _Not bound_                       | Floating `less -S`               | _Not bound_                  | Open massive CSV in fast Pager                   |
 | **`<leader>uc`**              |    Normal     | _Not bound_                       | `HighlightColors.toggle()`       | _Not bound_                  | Toggle inline color code highlighting            |
 | **`<leader>uh`**              |    Normal     | _Not bound_                       | `vim.lsp.inlay_hint` toggle      | _Not bound_                  | Toggle LSP inlay hints (types & parameter names) |
-| **`Ctrl + /`**                |  Normal/Term  | _Not bound_                       | `Snacks.terminal()`              | `ActivateTerminalToolWindow` | Toggles integrated terminal                      |
+| **`<leader>uv`**              |    Normal     | _Not bound_                       | `CsvViewToggle`                  | _Not bound_                  | Toggle CSV/TSV tabular grid                      |
+| **`<leader>up`**              |    Normal     | _Not bound_                       | Floating `less -S`               | _Not bound_                  | Open massive CSV in fast Pager                   |
 | **`Esc`**                     |    Normal     | `:nohlsearch`                     | `:nohlsearch`                    | `:nohlsearch`                | Clears search highlights                         |
 
 ---

@@ -10,7 +10,7 @@ A clean, modular, and lightweight Neovim setup built directly on **Neovim 0.10+*
 - [Plugin Ecosystem &amp; Roles](#-plugin-ecosystem--roles)
 - [Specialized Features](#-specialized-features)
   - [1. Tabular CSV &amp; TSV Grid Visualizer](#1-tabular-csv--tsv-grid-visualizer)
-  - [2. Visual Markdown Decorator &amp; Tables](#2-visual-markdown-decorator--tables)
+  - [2. Interactive Debugging (DAP)](#2-interactive-debugging-dap)
   - [3. Code &amp; Document Formatting](#3-code--document-formatting)
   - [4. Seamless Terminal Transparency](#4-seamless-terminal-transparency)
 - [Keybindings Reference](#-keybindings-reference)
@@ -21,10 +21,9 @@ A clean, modular, and lightweight Neovim setup built directly on **Neovim 0.10+*
 
 ## 🌟 Key Highlights
 
-- **Domain-Driven Architecture:** Clean separation of concerns across 5 functional domains (`ui`, `editor`, `coding`, `lsp`, `viewers`).
+- **Domain-Driven Architecture:** Clean separation of concerns across 6 functional domains (`ui`, `editor`, `coding`, `lsp`, `dap`, `viewers`).
 - **Zero Distribution Overhead:** Loads only explicitly declared plugins directly via `lazy.nvim`, eliminating dozens of unused default plugins.
 - **Tabular Data Viewing:** High-performance CSV/TSV table grid with frozen sticky headers, cell padding, and grid cell navigation.
-- **Rich Markdown Formatting:** Aesthetic rounded table borders, syntax callouts, and inline task checkboxes.
 - **Safe Big File Handling:** Integrated size guards prevent Neovim from freezing when opening massive dataset files (100MB+).
 - **Global Spell Check Disabled:** Clean, distraction-free editing without red squiggly underlines.
 
@@ -95,7 +94,7 @@ Configured in `lua/plugins/viewers.lua` via `hat0uma/csvview.nvim`:
   - `<Shift + Tab>`: Jump to the previous cell horizontally.
   - `<Enter>`: Jump to the next row vertically.
   - `<Shift + Enter>`: Jump to the previous row vertically.
-- **Massive Dataset Safety Guard:** Files larger than 2.0 MB automatically skip heavy rendering to preserve instant Neovim load speeds. Press `<leader>cp` to inspect large files in a fast terminal pager (`less -S`) without RAM overhead.
+- **Massive Dataset Safety Guard:** Files larger than 2.0 MB automatically skip heavy rendering to preserve instant Neovim load speeds. Press `<leader>up` to inspect large files in a fast terminal pager (`less -S`) without RAM overhead.
 
 ### 2. Interactive Debugging (DAP)
 
@@ -125,9 +124,9 @@ Configured in `lua/plugins/ui.lua` via `catppuccin/nvim`:
 
 ## ⌨️ Keybindings Reference
 
-All custom shortcuts use `<Space>` as `<leader>`.
+All custom shortcuts use `<Space>` as `<leader>` and are organized by functional prefix (`f` Find, `c` Code, `s` Symbols, `x` Diagnostics, `q` Quickfix, `g` Git, `d` Debug, `u` UI & Viewers).
 
-### Navigation & Explorer
+### Navigation, Explorer & Find (`<leader>f`, `<leader>e`)
 
 | Shortcut     | Action                                      |
 | :----------- | :------------------------------------------ |
@@ -139,24 +138,43 @@ All custom shortcuts use `<Space>` as `<leader>`.
 | `<leader>fr` | Browse recent files                         |
 | `<leader>fb` | Browse open buffers                         |
 
-### Code Intelligence (LSP) & Formatting
+### Code, LSP, Symbols & Mason (`<leader>c`, `<leader>s`, `<leader>rn`)
 
-| Shortcut     | Action                               |
-| :----------- | :----------------------------------- |
-| `gd`         | Jump to definition                   |
-| `gr`         | Find references across project       |
-| `gI`         | Jump to implementation               |
-| `K`          | Hover documentation / signature help |
-| `<leader>ca` | Trigger code actions                 |
-| `<leader>rn` | Rename symbol workspace-wide         |
-| `<leader>cf` | Format current document              |
-| `<leader>xx` | Workspace Diagnostics panel          |
-| `<leader>xd` | Current buffer Diagnostics           |
-| `<leader>cd` | Float line diagnostics detail        |
-| `<leader>ss` | Document Symbols outline             |
-| `<leader>sS` | Workspace Symbols search             |
+| Shortcut             | Action                               |
+| :------------------- | :----------------------------------- |
+| `gd`                 | Jump to definition                   |
+| `gr`                 | Find references across project       |
+| `gI`                 | Jump to implementation               |
+| `K`                  | Hover documentation                  |
+| `<leader>ca` _(n/x)_ | Trigger code actions                 |
+| `<leader>rn`         | Rename symbol workspace-wide         |
+| `<leader>cf` _(n/v)_ | Format current document              |
+| `<leader>cm`         | Open Mason package manager           |
+| `<leader>ss`         | Document Symbols outline             |
+| `<leader>sS`         | Workspace Symbols search             |
 
-### Interactive Debugging (DAP)
+### Diagnostics & Quickfix (`<leader>x`, `<leader>q`)
+
+| Shortcut     | Action                                |
+| :----------- | :------------------------------------ |
+| `[d` / `]d`  | Jump to previous / next diagnostic    |
+| `[e` / `]e`  | Jump to previous / next error         |
+| `<leader>xx` | Workspace diagnostics picker          |
+| `<leader>xd` | Current buffer diagnostics picker     |
+| `<leader>xl` | Open floating line diagnostic details |
+| `[q` / `]q`  | Jump to previous / next quickfix item |
+| `<leader>qo` | Open quickfix list window             |
+| `<leader>qc` | Close quickfix list window            |
+
+### Git (`<leader>g`)
+
+| Shortcut     | Action                       |
+| :----------- | :--------------------------- |
+| `]h` / `[h`  | Jump to next / previous hunk |
+| `<leader>gb` | Show full Git blame for line |
+| `<leader>gp` | Preview Git hunk diff        |
+
+### Interactive Debugging (`<leader>d`)
 
 | Shortcut                | Action                                 |
 | :---------------------- | :------------------------------------- |
@@ -171,34 +189,23 @@ All custom shortcuts use `<Space>` as `<leader>`.
 | `<leader>dr`            | Toggle Debug REPL console              |
 | `<leader>dl`            | Re-run last debug session              |
 
+### UI Toggles, Viewers & Terminal (`<leader>u`)
+
+| Shortcut     | Action                                                   |
+| :----------- | :------------------------------------------------------- |
+| `<leader>uc` | Toggle color code highlighting on/off                    |
+| `<leader>uh` | Toggle LSP inlay type & parameter hints                  |
+| `<leader>uv` | Toggle CSV/TSV tabular grid view (in CSV/TSV files)      |
+| `<leader>up` | Open large CSV in fast floating pager (`less -S`)        |
+| `<C-/>`      | Toggle floating integrated terminal                      |
+| `<Esc><Esc>` | Exit terminal mode to normal mode (in `Snacks.terminal`) |
+
 ### Comments (Built-in)
 
 | Shortcut        | Action                           |
 | :-------------- | :------------------------------- |
 | `gcc`           | Toggle line comment              |
 | `gc` _(visual)_ | Toggle comment on selected block |
-
-### Specialized Viewers, UI & Terminal
-
-| Shortcut               | Action                                            |
-| :--------------------- | :------------------------------------------------ |
-| `<leader>cv`           | Toggle CSV/TSV tabular grid view                  |
-| `<leader>cp`           | Open large CSV in fast floating pager (`less -S`) |
-| `<leader>uc`           | Toggle color code highlighting on/off             |
-| `<leader>uh`           | Toggle LSP inlay type & parameter hints           |
-| `<C-/>`                | Toggle floating integrated terminal               |
-| `<Esc><Esc>`           | Exit terminal mode to normal mode (in terminal)   |
-
-### Quickfix List & Diagnostics
-
-| Shortcut     | Action                                       |
-| :----------- | :------------------------------------------- |
-| `[q` / `]q`  | Jump to previous / next item in quickfix     |
-| `<leader>qo` | Open quickfix list window                    |
-| `<leader>qc` | Close quickfix list window                   |
-| `<leader>xx` | Workspace diagnostics picker                 |
-| `<leader>xd` | Current buffer diagnostics picker            |
-| `<leader>cd` | Open floating line diagnostic details        |
 
 ---
 
