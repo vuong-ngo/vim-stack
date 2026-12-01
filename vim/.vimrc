@@ -25,7 +25,9 @@ set backspace=indent,eol,start  " Make backspace behave naturally
 set history=1000                " Store line history
 set updatetime=300              " Faster completion / diagnostics response
 set timeoutlen=500              " Fast leader key timeout
+set ttimeoutlen=10              " Instantaneous <Esc> in terminal Vim
 set nobackup nowritebackup swapfile
+set autoread                    " Auto-reload files changed outside Vim
 
 if has('persistent_undo')
     if !isdirectory(expand('~/.vim/undodir'))
@@ -218,10 +220,12 @@ function! BufferTabLine() abort
         let l:name = fnamemodify(bufname(l:b), ':t')
         if empty(l:name)
             let l:name = '[No Name]'
+        else
+            let l:name = substitute(l:name, '%', '%%', 'g')
         endif
         let l:is_mod = getbufvar(l:b, '&modified')
-        let l:click_start = l:has_click ? ('%' . l:b . '[BufferTabClick]') : ('%' . l:tab_idx . 'T')
-        let l:click_end = l:has_click ? '%[]' : '%T'
+        let l:click_start = l:has_click ? ('%' . l:b . '[BufferTabClick]') : ''
+        let l:click_end = l:has_click ? '%[]' : ''
 
         if l:b == l:cur
             let l:line .= l:click_start . '%#TabLineInd#▎%#TabLineSel# ' . l:tab_idx . ' ' . l:name
@@ -262,6 +266,18 @@ augroup Enforce4SpaceIndent
     autocmd FileType * if &filetype !=# 'make' | setlocal tabstop=4 shiftwidth=4 softtabstop=4 expandtab | endif
 augroup END
 
+" Auto-reload files changed outside Vim (synced with Neovim autocmds)
+augroup AutoReloadOnFocus
+    autocmd!
+    autocmd FocusGained,BufEnter,CursorHold * silent! checktime
+augroup END
+
+" Restore last cursor position when reopening a file (synced with Neovim autocmds)
+augroup RestoreCursorPosition
+    autocmd!
+    autocmd BufReadPost * if line("'\"") > 0 && line("'\"") <= line('$') | execute 'normal! g`"' | endif
+augroup END
+
 " --- 4. SEARCH OPTIONS ---
 set ignorecase                  " Case-insensitive searching...
 set smartcase                   " ...unless search contains capital letters
@@ -273,7 +289,7 @@ set splitbelow                  " Horizontal split opens below
 set splitright                  " Vertical split opens right
 
 " --- Clear Search Highlight ---
-nnoremap <silent> <Esc> :nohlsearch<CR><Esc>
+nnoremap <silent> <Esc> :nohlsearch<CR>
 
 " --- Buffer Switching (H / L) ---
 function! SmartBufferNext() abort
@@ -331,9 +347,10 @@ nnoremap <silent> <leader>cf :call FormatDocumentNative()<CR>
 " --- 8. PURE NATIVE CODE COMMENTING (ZERO PLUGINS) ---
 " ============================================================
 " Toggles comments on selected lines or current line natively using Vimscript
-function! ToggleCommentNative() range
+function! ToggleCommentNative() range abort
     let l:comment = '#'
-    if index(['c', 'cpp', 'java', 'javascript', 'typescript', 'php', 'css', 'go', 'rust', 'dart'], &filetype) >= 0
+    let l:end_comment = ''
+    if index(['c', 'cpp', 'cs', 'java', 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'php', 'scss', 'jsonc', 'go', 'rust', 'dart', 'kotlin', 'swift', 'scala'], &filetype) >= 0
         let l:comment = '//'
     elseif index(['lua', 'sql', 'haskell'], &filetype) >= 0
         let l:comment = '--'
@@ -341,6 +358,10 @@ function! ToggleCommentNative() range
         let l:comment = '"'
     elseif index(['html', 'xml'], &filetype) >= 0
         let l:comment = '<!--'
+        let l:end_comment = '-->'
+    elseif index(['css'], &filetype) >= 0
+        let l:comment = '/*'
+        let l:end_comment = '*/'
     endif
 
     let l:first = a:firstline
@@ -348,16 +369,18 @@ function! ToggleCommentNative() range
 
     for l:i in range(l:first, l:last)
         let l:line = getline(l:i)
-        if l:comment == '<!--'
-            if l:line =~ '^\s*<!--.*-->\s*$'
-                call setline(l:i, substitute(l:line, '^\(\s*\)<!--\s*\(.\{-}\)\s*-->\s*$', '\1\2', ''))
+        if !empty(l:end_comment)
+            let l:esc_start = escape(l:comment, '/*-')
+            let l:esc_end = escape(l:end_comment, '/*-')
+            if l:line =~ '^\s*' . l:esc_start . '.*' . l:esc_end . '\s*$'
+                call setline(l:i, substitute(l:line, '^\(\s*\)' . l:esc_start . '\s\?\(.\{-}\)\s\?' . l:esc_end . '\s*$', '\1\2', ''))
             else
-                call setline(l:i, substitute(l:line, '^\(\s*\)\(.*\)$', '\1<!-- \2 -->', ''))
+                call setline(l:i, substitute(l:line, '^\(\s*\)\(.*\)$', '\1' . l:comment . ' \2 ' . l:end_comment, ''))
             endif
         else
             let l:escaped = escape(l:comment, '/"*-')
             if l:line =~ '^\s*' . l:escaped
-                call setline(l:i, substitute(l:line, '^\(\s*\)' . l:escaped . '\s*', '\1', ''))
+                call setline(l:i, substitute(l:line, '^\(\s*\)' . l:escaped . '\s\?', '\1', ''))
             else
                 call setline(l:i, substitute(l:line, '^\(\s*\)', '\1' . l:comment . ' ', ''))
             endif
@@ -367,5 +390,5 @@ endfunction
 
 " Toggle comment on current line or visual selection using gcc / gc
 nnoremap <silent> gcc :call ToggleCommentNative()<CR>
-vnoremap <silent> gc :call ToggleCommentNative()<CR>
+xnoremap <silent> gc :call ToggleCommentNative()<CR>
 

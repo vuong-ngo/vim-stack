@@ -49,12 +49,15 @@ Pure Vim motions and editing keys (`j`, `k`, `dd`, `x`, `p`, `<`, `>`, etc.) ret
 | `gcc` | Normal | Toggle comment on current line |
 | `gc` | Visual | Toggle comment on selected block |
 
-*Supports language-aware syntax for: C, C++, Java, JS, TS, Python, Go, Rust, PHP, CSS, Lua, SQL, Haskell, HTML, XML, Bash, and Vimscript.*
+*Supports language-aware syntax for: C, C++, C#, Java, JS/JSX, TS/TSX, Python, Go, Rust, Dart, Kotlin, Swift, Scala, PHP, CSS/SCSS, JSONC, Lua, SQL, Haskell, HTML, XML, Bash, and Vimscript.*
 
-### Search & Highlights
+### Search, Quickfix & Terminal
 | Shortcut | Mode | Action |
 | :--- | :---: | :--- |
 | `<Esc>` | Normal | Clear search highlight (`:nohlsearch`) |
+| `[q` / `]q` | Normal | Jump to previous / next quickfix item |
+| `<leader>qo` / `<leader>qc` | Normal | Open / close quickfix list window |
+| `<Esc><Esc>` | Terminal | Exit terminal mode to normal mode |
 
 ---
 
@@ -65,6 +68,7 @@ Pure Vim motions and editing keys (`j`, `k`, `dd`, `x`, `p`, `<`, `>`, etc.) ret
 - **100% Terminal Transparency:** Inherits terminal background color and opacity across all terminal emulators (`guibg=NONE ctermbg=NONE`, with explicit reset of all reverse attributes).
 - **Soft Translucent Gray CursorLine:** Active line is highlighted with a delicate gray wash (`#222222` / `ctermbg=235`) that blends smoothly into dark backgrounds without harsh solid stripes.
 - **Persistent Undo:** Automatically creates `~/.vim/undodir` and preserves undo history across restarts.
+- **Auto-Reload & Cursor Restore:** Automatically reloads files modified externally (`autoread` + `checktime`) and restores your last cursor position when reopening a file.
 - **System Clipboard:** Seamless synchronization with system clipboard (`clipboard^=unnamed,unnamedplus`).
 - **Absolute Line Numbers:** Clean 1-to-1 line numbers matching modern code editors.
 - **Smart Indentation:** 4-space indentation with automatic expansion (`expandtab`, `shiftwidth=4`).
