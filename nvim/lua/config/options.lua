@@ -62,6 +62,10 @@ vim.opt.splitbelow = true
 vim.opt.updatetime = 250
 vim.opt.timeoutlen = 300
 vim.opt.undofile = true -- Persistent undo history across restarts
+vim.opt.swapfile = false -- Disable swap files
+vim.opt.backup = false
+vim.opt.writebackup = false
+vim.opt.modeline = false -- Prevent false-positive E518 errors on text matching "vi: ..." / "vim: ..."
 vim.opt.autoread = true
 vim.opt.confirm = true -- Confirm dialog before closing modified files
 

@@ -42,9 +42,19 @@ autocmd("BufReadPost", {
 local no_spell_group = augroup("DisableSpellOnText", { clear = true })
 autocmd("FileType", {
 	group = no_spell_group,
-	pattern = { "text", "plaintex", "typst", "gitcommit", "markdown" },
+	pattern = { "text", "plaintex", "typst", "gitcommit" },
 	callback = function()
 		vim.opt_local.wrap = true
+		vim.opt_local.spell = false
+	end,
+})
+
+-- Disable line wrapping on Markdown files (keeps wide tables intact)
+autocmd("FileType", {
+	group = augroup("DisableWrapOnMarkdown", { clear = true }),
+	pattern = { "markdown", "markdown.mdx" },
+	callback = function()
+		vim.opt_local.wrap = false
 		vim.opt_local.spell = false
 	end,
 })

@@ -140,18 +140,18 @@ All custom shortcuts use `<Space>` as `<leader>` and are organized by functional
 
 ### Code, LSP, Symbols & Mason (`<leader>c`, `<leader>s`, `<leader>rn`)
 
-| Shortcut             | Action                               |
-| :------------------- | :----------------------------------- |
-| `gd`                 | Jump to definition                   |
-| `gr`                 | Find references across project       |
-| `gI`                 | Jump to implementation               |
-| `K`                  | Hover documentation                  |
-| `<leader>ca` _(n/x)_ | Trigger code actions                 |
-| `<leader>rn`         | Rename symbol workspace-wide         |
-| `<leader>cf` _(n/v)_ | Format current document              |
-| `<leader>cm`         | Open Mason package manager           |
-| `<leader>ss`         | Document Symbols outline             |
-| `<leader>sS`         | Workspace Symbols search             |
+| Shortcut             | Action                         |
+| :------------------- | :----------------------------- |
+| `gd`                 | Jump to definition             |
+| `gr`                 | Find references across project |
+| `gI`                 | Jump to implementation         |
+| `K`                  | Hover documentation            |
+| `<leader>ca` _(n/x)_ | Trigger code actions           |
+| `<leader>rn`         | Rename symbol workspace-wide   |
+| `<leader>cf` _(n/v)_ | Format current document        |
+| `<leader>cm`         | Open Mason package manager     |
+| `<leader>ss`         | Document Symbols outline       |
+| `<leader>sS`         | Workspace Symbols search       |
 
 ### Diagnostics & Quickfix (`<leader>x`, `<leader>q`)
 
