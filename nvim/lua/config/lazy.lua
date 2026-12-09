@@ -34,7 +34,7 @@ require("lazy").setup({
 	},
 	defaults = {
 		-- Keep user plugin specs lazy unless explicitly marked lazy = false
-		lazy = false,
+		lazy = true,
 		version = false, -- always use the latest git commit
 	},
 	checker = {

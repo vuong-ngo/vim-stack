@@ -7,7 +7,7 @@ return {
 	-- 1. Mini.pairs (Auto-close brackets, quotes, and parentheses)
 	{
 		"echasnovski/mini.pairs",
-		event = "VeryLazy",
+		event = "InsertEnter",
 		opts = {
 			modes = { insert = true, command = false, terminal = false },
 		},
@@ -16,6 +16,7 @@ return {
 	-- 2. Blink.cmp (Ultra-fast Rust-backed Autocomplete Engine)
 	{
 		"saghen/blink.cmp",
+		event = "InsertEnter",
 		version = "*",
 		dependencies = "rafamadriz/friendly-snippets",
 		opts = {

@@ -9,10 +9,8 @@ A clean, modular, and lightweight Neovim setup built directly on **Neovim 0.10+*
 - [Architecture &amp; Directory Structure](#-architecture--directory-structure)
 - [Plugin Ecosystem &amp; Roles](#-plugin-ecosystem--roles)
 - [Specialized Features](#-specialized-features)
-  - [1. Tabular CSV &amp; TSV Grid Visualizer](#1-tabular-csv--tsv-grid-visualizer)
-  - [2. Interactive Debugging (DAP)](#2-interactive-debugging-dap)
-  - [3. Code &amp; Document Formatting](#3-code--document-formatting)
-  - [4. Seamless Terminal Transparency](#4-seamless-terminal-transparency)
+  - [1. Code &amp; Document Formatting](#1-code--document-formatting)
+  - [2. Seamless Terminal Transparency](#2-seamless-terminal-transparency)
 - [Keybindings Reference](#-keybindings-reference)
 - [System Requirements &amp; Installation](#-system-requirements--installation)
 - [Lightweight Design Rationale](#-lightweight-design-rationale)
@@ -21,10 +19,9 @@ A clean, modular, and lightweight Neovim setup built directly on **Neovim 0.10+*
 
 ## 🌟 Key Highlights
 
-- **Domain-Driven Architecture:** Clean separation of concerns across 6 functional domains (`ui`, `editor`, `coding`, `lsp`, `dap`, `viewers`).
-- **Zero Distribution Overhead:** Loads only explicitly declared plugins directly via `lazy.nvim`, eliminating dozens of unused default plugins.
-- **Tabular Data Viewing:** High-performance CSV/TSV table grid with frozen sticky headers, cell padding, and grid cell navigation.
-- **Safe Big File Handling:** Integrated size guards prevent Neovim from freezing when opening massive dataset files (100MB+).
+- **Domain-Driven Architecture:** Clean separation of concerns across 4 functional domains (`ui`, `editor`, `coding`, `lsp`).
+- **Zero Distribution Overhead:** Loads only explicitly declared plugins directly via `lazy.nvim` (`defaults.lazy = true`), eliminating dozens of unused default plugins.
+- **Safe Big File Handling:** Integrated `Snacks.bigfile` prevents Neovim from freezing when opening massive files.
 - **Global Spell Check Disabled:** Clean, distraction-free editing without red squiggly underlines.
 
 ---
@@ -48,9 +45,7 @@ All plugin specifications reside strictly within `lua/plugins/` for automatic di
         ├── ui.lua           # Theme (Catppuccin Mocha), Lualine statusline, Bufferline tabs
         ├── editor.lua       # Snacks suite (Explorer, Pickers, Terminal, Dashboard), Which-Key, GitSigns
         ├── coding.lua       # Blink.cmp autocompletion, Mini.pairs auto-close quotes/brackets
-        ├── lsp.lua          # Treesitter, Mason + Mason-LSPConfig, LSPConfig, Conform
-        ├── dap.lua          # Interactive debugging (nvim-dap, DAP UI, Mason-nvim-dap)
-        └── viewers.lua      # CSV/TSV spreadsheet table viewer with frozen sticky headers
+        └── lsp.lua          # Treesitter, Mason + Mason-LSPConfig, LSPConfig, Conform
 ```
 
 ---
@@ -68,43 +63,18 @@ All plugin specifications reside strictly within `lua/plugins/` for automatic di
 |                  | `lewis6991/gitsigns.nvim`   | In-editor Git gutter status indicators, line blame, and hunk preview             |
 | **Coding**       | `saghen/blink.cmp`          | Blazing-fast Rust-backed autocomplete engine with ghost text                     |
 |                  | `echasnovski/mini.pairs`    | Auto-close brackets, parentheses, and quotes                                     |
-| **Debugging**    | `mfussenegger/nvim-dap`     | Debug Adapter Protocol (DAP) core client with breakpoints and execution stepping |
-|                  | `rcarriga/nvim-dap-ui`      | Visual debugger layout (Variables, Call Stack, Breakpoints, Watchers, REPL)      |
-|                  | `mason-nvim-dap.nvim`       | Bridges Mason packages to DAP; install debug adapters directly via `:Mason`      |
 | **LSP & Syntax** | `nvim-treesitter`           | Abstract Syntax Tree highlighting (core parsers + on-demand install)             |
-|                  | `mason.nvim`                | In-editor package manager for language servers, debuggers, and tools             |
+|                  | `mason.nvim`                | In-editor package manager for language servers and tools                         |
 |                  | `mason-lspconfig.nvim`      | Bridges installed Mason language servers directly to Neovim LSP                  |
 |                  | `neovim/nvim-lspconfig`     | Native LSP server configurations with `blink.cmp` capabilities                   |
 |                  | `folke/lazydev.nvim`        | Lua API type definitions and completion for Neovim config editing                |
 | **Formatting**   | `stevearc/conform.nvim`     | Format-on-demand via `<leader>cf` with LSP fallback                              |
-| **Viewers**      | `hat0uma/csvview.nvim`      | Interactive tabular spreadsheet viewer for CSV/TSV                               |
 
 ---
 
 ## 🔍 Specialized Features
 
-### 1. Tabular CSV & TSV Grid Visualizer
-
-Configured in `lua/plugins/viewers.lua` via `hat0uma/csvview.nvim`:
-
-- **Spreadsheet Grid:** Replaces raw comma delimiters with vertical borders (`│`) and cell padding.
-- **Sticky Top Row (Freeze Header):** Line 1 is styled with a distinct background and remains pinned at the top of the viewport when scrolling down.
-- **Cell Navigation:**
-  - `<Tab>`: Jump to the next cell horizontally.
-  - `<Shift + Tab>`: Jump to the previous cell horizontally.
-  - `<Enter>`: Jump to the next row vertically.
-  - `<Shift + Enter>`: Jump to the previous row vertically.
-- **Massive Dataset Safety Guard:** Files larger than 2.0 MB automatically skip heavy rendering to preserve instant Neovim load speeds. Press `<leader>up` to inspect large files in a fast terminal pager (`less -S`) without RAM overhead.
-
-### 2. Interactive Debugging (DAP)
-
-Configured in `lua/plugins/dap.lua`:
-
-- **Breakpoints & Stepping:** F-keys match standard debugging conventions (`F5`, `F9`, `F10`, `F11`, `F12`).
-- **Visual DAP UI:** Automatically opens split panels for Local Variables, Call Stack, Breakpoints, and Watch expressions when a session begins, and cleans them up upon exit.
-- **Direct Mason Integration:** Install any debugger directly via `:Mason` (e.g. `debugpy`, `codelldb`, `js-debug-adapter`, `delve`). `mason-nvim-dap` configures them automatically with zero boilerplate.
-
-### 3. Code & Document Formatting
+### 1. Code & Document Formatting
 
 Formatting is managed by `stevearc/conform.nvim` configured directly in `lua/plugins/lsp.lua`:
 
@@ -112,7 +82,7 @@ Formatting is managed by `stevearc/conform.nvim` configured directly in `lua/plu
 - **Project Consistency (.editorconfig):** Strictly respects `.editorconfig` and project configuration files (`.prettierrc`, `pyproject.toml`, etc.) to guarantee formatting parity across repositories.
 - **Zero Language Hardcoding:** No bloat by default; add language-specific formatters to `formatters_by_ft` in `lua/plugins/lsp.lua` only when needed.
 
-### 4. Seamless Terminal Transparency
+### 2. Seamless Terminal Transparency
 
 Configured in `lua/plugins/ui.lua` via `catppuccin/nvim`:
 
@@ -124,7 +94,7 @@ Configured in `lua/plugins/ui.lua` via `catppuccin/nvim`:
 
 ## ⌨️ Keybindings Reference
 
-All custom shortcuts use `<Space>` as `<leader>` and are organized by functional prefix (`f` Find, `c` Code, `s` Symbols, `x` Diagnostics, `q` Quickfix, `g` Git, `d` Debug, `u` UI & Viewers).
+All custom shortcuts use `<Space>` as `<leader>` and are organized by functional prefix (`f` Find, `c` Code, `s` Symbols, `x` Diagnostics, `q` Quickfix, `g` Git, `u` UI).
 
 ### Navigation, Explorer & Find (`<leader>f`, `<leader>e`)
 
@@ -174,29 +144,12 @@ All custom shortcuts use `<Space>` as `<leader>` and are organized by functional
 | `<leader>gb` | Show full Git blame for line |
 | `<leader>gp` | Preview Git hunk diff        |
 
-### Interactive Debugging (`<leader>d`)
-
-| Shortcut                | Action                                 |
-| :---------------------- | :------------------------------------- |
-| `<F5>` / `<leader>dc`   | Start / Continue debugging             |
-| `<F9>` / `<leader>db`   | Toggle breakpoint                      |
-| `<F10>` / `<leader>do`  | Step over                              |
-| `<F11>` / `<leader>di`  | Step into                              |
-| `<F12>` / `<leader>dO`  | Step out                               |
-| `<S-F5>` / `<leader>dt` | Stop / Terminate debug session         |
-| `<leader>dB`            | Set conditional breakpoint             |
-| `<leader>du`            | Toggle Debugger UI (Variables, Stacks) |
-| `<leader>dr`            | Toggle Debug REPL console              |
-| `<leader>dl`            | Re-run last debug session              |
-
-### UI Toggles, Viewers & Terminal (`<leader>u`)
+### UI Toggles & Terminal (`<leader>u`)
 
 | Shortcut     | Action                                                   |
 | :----------- | :------------------------------------------------------- |
 | `<leader>uc` | Toggle color code highlighting on/off                    |
 | `<leader>uh` | Toggle LSP inlay type & parameter hints                  |
-| `<leader>uv` | Toggle CSV/TSV tabular grid view (in CSV/TSV files)      |
-| `<leader>up` | Open large CSV in fast floating pager (`less -S`)        |
 | `<C-/>`      | Toggle floating integrated terminal                      |
 | `<Esc><Esc>` | Exit terminal mode to normal mode (in `Snacks.terminal`) |
 

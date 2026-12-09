@@ -24,8 +24,6 @@ return {
 				treesitter = true,
 				which_key = true,
 				native_lsp = { enabled = true },
-				dap = true,
-				dap_ui = true,
 			},
 			custom_highlights = function(colors)
 				return {
@@ -280,10 +278,10 @@ return {
 		},
 	},
 
-	-- 4. Color Highlighting (Hex, RGB, HSL, CSS Variables & Tailwind)
+	-- 4. Color Highlighting (Hex, RGB, HSL, CSS Variables)
 	{
 		"brenoprata10/nvim-highlight-colors",
-		event = { "BufReadPost", "BufNewFile" },
+		ft = { "css", "scss", "rasi", "html", "javascript", "typescript", "lua", "json", "toml", "kdl" },
 		cmd = { "HighlightColors" },
 		keys = {
 			{ "<leader>uc", "<cmd>HighlightColors Toggle<cr>", desc = "Toggle Color Highlighting" },
@@ -300,7 +298,7 @@ return {
 			enable_hsl = true,
 			enable_var_usage = true,
 			enable_named_colors = true,
-			enable_tailwind = true,
+			enable_tailwind = false,
 		},
 	},
 }

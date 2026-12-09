@@ -20,7 +20,7 @@
 This dual setup allows you to switch seamlessly between:
 
 1. **Remote Servers, SSH Sessions & Containers**: Using the lightweight, zero-plugin Vim config (`vim`) which boots instantly with pure stock Vimscript.
-2. **Local Machine & Heavy Development Work**: Using the modern Neovim IDE configuration (`nvim`) equipped with Rust-backed `blink.cmp` autocompletion, Mason LSPs, Treesitter syntax highlighting, `conform.nvim` formatters, `snacks.nvim`, and tabular CSV data visualization.
+2. **Local Machine & Heavy Development Work**: Using the modern Neovim IDE configuration (`nvim`) equipped with Rust-backed `blink.cmp` autocompletion, Mason LSPs, Treesitter syntax highlighting, `conform.nvim` formatters, and `snacks.nvim`.
 
 ---
 
@@ -34,9 +34,9 @@ The project is split into three specialized workspaces:
 - **[`nvim/`](nvim/)**: Modern Neovim IDE setup (Domain-Driven architecture).
   - **[`init.lua`](nvim/init.lua)**: Standardized entry point orchestrating startup.
   - **[`lua/config/`](nvim/lua/config/)**: Core options, synchronized keymaps, and event autocmds.
-  - **[`lua/plugins/`](nvim/lua/plugins/)**: 6 clean domain modules (`ui`, `editor`, `coding`, `lsp`, `dap`, `viewers`).
+  - **[`lua/plugins/`](nvim/lua/plugins/)**: 4 clean domain modules (`ui`, `editor`, `coding`, `lsp`).
   - **[`install-deps.sh`](nvim/install-deps.sh)**: Comprehensive bash script installing OS runtimes (`ripgrep`, `fd`, compilers, unzip, clipboard, node, python).
-  - **[`README.md`](nvim/README.md)**: Deep dive into the Neovim setup, viewers, and keybindings.
+  - **[`README.md`](nvim/README.md)**: Deep dive into the Neovim setup and keybindings.
 - **[`ideavim/`](ideavim/)**: JetBrains IDEs IdeaVim integration.
   - **[`.ideavimrc`](ideavim/.ideavimrc)**: Production-ready configuration synchronized with Neovim & Vim keybindings for IntelliJ IDEA, Rider, DataGrip, PyCharm, WebStorm, and CLion.
   - **[`README.md`](ideavim/README.md)**: JetBrains action mappings and installation guide.
@@ -68,8 +68,6 @@ The leader key is set to **`Space`** across all editors (Minimal Vim, Neovim, an
 | **`[d` / `]d`**               |    Normal     | _Not bound_                       | Native `vim.diagnostic.jump()`   | `GotoPrevious/NextError`     | Jump to previous / next diagnostic               |
 | **`<leader>uc`**              |    Normal     | _Not bound_                       | `HighlightColors.toggle()`       | _Not bound_                  | Toggle inline color code highlighting            |
 | **`<leader>uh`**              |    Normal     | _Not bound_                       | `vim.lsp.inlay_hint` toggle      | _Not bound_                  | Toggle LSP inlay hints (types & parameter names) |
-| **`<leader>uv`**              |    Normal     | _Not bound_                       | `CsvViewToggle`                  | _Not bound_                  | Toggle CSV/TSV tabular grid                      |
-| **`<leader>up`**              |    Normal     | _Not bound_                       | Floating `less -S`               | _Not bound_                  | Open massive CSV in fast Pager                   |
 | **`Esc`**                     |    Normal     | `:nohlsearch`                     | `:nohlsearch`                    | `:nohlsearch`                | Clears search highlights                         |
 
 ---

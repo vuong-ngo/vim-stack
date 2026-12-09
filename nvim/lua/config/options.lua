@@ -24,14 +24,6 @@ vim.opt.sidescrolloff = 8
 vim.opt.spell = false
 vim.opt.spelllang = { "en" }
 
--- Ensure relativenumber stays disabled across buffers
-vim.api.nvim_create_autocmd({ "BufEnter", "BufWinEnter" }, {
-	group = vim.api.nvim_create_augroup("DisableRelativeNumbers", { clear = true }),
-	callback = function()
-		vim.opt_local.relativenumber = false
-	end,
-})
-
 -- Indentation: 4 spaces default fallback
 vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4

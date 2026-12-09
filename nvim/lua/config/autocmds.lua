@@ -9,6 +9,18 @@
 local augroup = vim.api.nvim_create_augroup
 local autocmd = vim.api.nvim_create_autocmd
 
+-- ---------- SUBTLE HIGHLIGHT ON YANK ----------
+-- Briefly flashes copied text for subtle visual feedback (150ms).
+autocmd("TextYankPost", {
+	group = augroup("HighlightOnYank", { clear = true }),
+	callback = function()
+		(vim.hl or vim.highlight).on_yank({
+			higroup = "Visual",
+			timeout = 150,
+		})
+	end,
+})
+
 -- ---------- AUTO-RELOAD FILES CHANGED OUTSIDE NEOVIM ----------
 -- vim.opt.autoread = true (set in config/options.lua) only reloads on
 -- certain events by default; force a check whenever focus returns to
@@ -59,11 +71,12 @@ autocmd("FileType", {
 	end,
 })
 
--- Force spell off globally across all buffers
-autocmd({ "BufEnter", "BufReadPost" }, {
-	group = augroup("DisableSpellGlobally", { clear = true }),
+-- Enforce absolute line numbers & disable spell globally across all buffers
+autocmd({ "BufEnter", "BufWinEnter", "BufReadPost" }, {
+	group = augroup("BufferDefaults", { clear = true }),
 	pattern = "*",
 	callback = function()
+		vim.opt_local.relativenumber = false
 		vim.opt_local.spell = false
 	end,
 })

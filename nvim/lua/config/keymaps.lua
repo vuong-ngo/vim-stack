@@ -24,6 +24,31 @@ map("n", "L", function()
 	end
 end, "Next Buffer")
 
+-- Smart Buffer Delete (:bd / :bd! / <leader>bd -> Snacks.bufdelete, preserves split layout)
+vim.api.nvim_create_user_command("Bd", function(cmd)
+	if Snacks and Snacks.bufdelete then
+		Snacks.bufdelete({ force = cmd.bang })
+	else
+		vim.cmd(cmd.bang and "bdelete!" or "bdelete")
+	end
+end, { bang = true, desc = "Delete Buffer (Preserve Window Layout)" })
+
+vim.keymap.set("ca", "bd", function()
+	return (vim.fn.getcmdtype() == ":" and vim.fn.getcmdline() == "bd") and "Bd" or "bd"
+end, { expr = true })
+
+map("n", "<leader>bd", "<cmd>Bd<CR>", "Delete Buffer")
+
+-- Keep Visual Selection when Indenting / Outdenting
+map("x", "<", "<gv", "Outdent Selection")
+map("x", ">", ">gv", "Indent Selection")
+
+-- Move Lines / Selected Blocks Up & Down (Alt + j/k)
+map("n", "<A-j>", "<cmd>execute 'move .+' . v:count1<cr>==", "Move Line Down")
+map("n", "<A-k>", "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", "Move Line Up")
+map("x", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", "Move Selection Down")
+map("x", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", "Move Selection Up")
+
 -- ------------------------------------------------------------
 -- 1. FILE EXPLORER & QUICK SEARCH (SPECIAL UTILITIES)
 -- ------------------------------------------------------------
@@ -172,6 +197,12 @@ map("n", "<leader>uh", function()
 		vim.notify("Inlay hints not supported in this Neovim version", vim.log.levels.WARN)
 	end
 end, "Toggle Inlay Hints")
+
+-- Toggle Line Wrap (<leader>uw)
+map("n", "<leader>uw", function()
+	vim.wo.wrap = not vim.wo.wrap
+	vim.notify("Line Wrap: " .. (vim.wo.wrap and "ON" or "OFF"), vim.log.levels.INFO, { title = "UI" })
+end, "Toggle Line Wrap")
 
 -- ------------------------------------------------------------
 -- 5. QUICKFIX LIST

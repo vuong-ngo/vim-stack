@@ -110,11 +110,11 @@ return {
 			end
 
 			if vim.lsp and vim.lsp.config then
+				-- Neovim 0.11+ native LSP config (mason-lspconfig handles automatic_enable)
 				vim.lsp.config("*", { capabilities = capabilities })
 				for server, server_opts in pairs(opts.servers or {}) do
 					server_opts.capabilities = vim.tbl_deep_extend("force", capabilities, server_opts.capabilities or {})
 					vim.lsp.config(server, server_opts)
-					vim.lsp.enable(server)
 				end
 			else
 				local lspconfig = require("lspconfig")
@@ -122,22 +122,6 @@ return {
 					server_opts.capabilities = vim.tbl_deep_extend("force", capabilities, server_opts.capabilities or {})
 					lspconfig[server].setup(server_opts)
 				end
-			end
-
-			-- Dynamic handler: any server installed via Mason is automatically configured with blink.cmp capabilities
-			local ok_mason_lsp, mason_lspconfig = pcall(require, "mason-lspconfig")
-			if ok_mason_lsp and mason_lspconfig.setup_handlers then
-				mason_lspconfig.setup_handlers({
-					function(server_name)
-						if opts.servers and opts.servers[server_name] then
-							return
-						end
-						local lspconfig = require("lspconfig")
-						lspconfig[server_name].setup({
-							capabilities = capabilities,
-						})
-					end,
-				})
 			end
 		end,
 	},
