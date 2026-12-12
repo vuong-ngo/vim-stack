@@ -1,6 +1,6 @@
 -- ================================================
 -- Script: tabline.lua
--- Description: Zero-plugin native Neovim buffer tabline with vibrant Catppuccin Mocha highlights, devicons, LSP diagnostics, and mouse click support.
+-- Description: Zero-plugin minimal Graphite native buffer tabline (transparent, typographic, mouse click + <leader>1..9 jump).
 -- ================================================
 
 local M = {}
@@ -22,20 +22,20 @@ local EXCLUDED_FT = {
 
 local function apply_highlights()
 	local hl = vim.api.nvim_set_hl
-	-- 100% transparent background with vibrant Catppuccin Mocha accents
+	-- Catppuccin Mocha (100% transparent bg=NONE, sleek underline active tab)
 	hl(0, "TabLineFill", { bg = "NONE" })
-	hl(0, "TabLine", { bg = "NONE", fg = "#bac2de" })
-	hl(0, "TabLineSel", { bg = "NONE", fg = "#ffffff", bold = true })
-	hl(0, "TabLineInd", { bg = "NONE", fg = "#cba6f7", bold = true }) -- Mauve active bar
-	hl(0, "TabLineIdxSel", { bg = "NONE", fg = "#89dceb", bold = true }) -- Sky active index
-	hl(0, "TabLineIdx", { bg = "NONE", fg = "#7f849c" }) -- Muted inactive index
-	hl(0, "TabLineSep", { bg = "NONE", fg = "#45475a" }) -- Subtle separator
-	hl(0, "TabLineMod", { bg = "NONE", fg = "#f59e0b", bold = true }) -- Amber modified dot
-	hl(0, "TabLineModSel", { bg = "NONE", fg = "#fab387", bold = true }) -- Vivid peach active dot
-	hl(0, "TabLineErr", { bg = "NONE", fg = "#f38ba8", bold = true }) -- Rose LSP error
-	hl(0, "TabLineWarn", { bg = "NONE", fg = "#f9e2af", bold = true }) -- Yellow LSP warning
-	hl(0, "TabLineTab", { fg = "#181825", bg = "#cba6f7", bold = true }) -- Vivid tab badge
-	hl(0, "TabLineTrunc", { bg = "NONE", fg = "#89dceb", bold = true }) -- Overflow arrow
+	hl(0, "TabLine", { bg = "NONE", fg = "#6c7086" })
+	hl(0, "TabLineSel", { bg = "NONE", fg = "#cdd6f4", bold = true, underline = true })
+	hl(0, "TabLineIdxSel", { bg = "NONE", fg = "#89b4fa", bold = true, underline = true })
+	hl(0, "TabLineIdx", { bg = "NONE", fg = "#585b70" })
+	hl(0, "TabLineMod", { bg = "NONE", fg = "#fab387", bold = true })
+	hl(0, "TabLineModSel", { bg = "NONE", fg = "#f9e2af", bold = true, underline = true })
+	hl(0, "TabLineErr", { bg = "NONE", fg = "#f38ba8", bold = true })
+	hl(0, "TabLineErrSel", { bg = "NONE", fg = "#f38ba8", bold = true, underline = true })
+	hl(0, "TabLineWarn", { bg = "NONE", fg = "#f9e2af" })
+	hl(0, "TabLineWarnSel", { bg = "NONE", fg = "#f9e2af", bold = true, underline = true })
+	hl(0, "TabLineTab", { bg = "NONE", fg = "#cba6f7", bold = true })
+	hl(0, "TabLineTrunc", { bg = "NONE", fg = "#89b4fa" })
 end
 
 local function get_valid_buffers()
@@ -110,7 +110,6 @@ function M.render()
 
 	local cur = vim.api.nvim_get_current_buf()
 	local names = get_display_names(bufs)
-	local ok_icons, devicons = pcall(require, "nvim-web-devicons")
 
 	local items = {}
 	local cur_pos = 1
@@ -126,36 +125,15 @@ function M.render()
 		local is_mod = vim.bo[b].modified
 		local errs, warns = get_diag_counts(b)
 
-		local icon_str = ""
-		local icon_width = 0
-		if ok_icons and raw_name ~= "[No Name]" then
-			local ext = vim.fn.fnamemodify(raw_name, ":e")
-			local icon, icon_hl = devicons.get_icon(raw_name, ext, { default = true })
-			if icon then
-				if icon_hl then
-					icon_str = "%#" .. icon_hl .. "#" .. icon .. " "
-				else
-					icon_str = icon .. " "
-				end
-				icon_width = 2
-			end
-		end
-
 		local parts = { "%" .. b .. "@v:lua.NativeTablineClick@" }
 		local width = 0
 
 		if is_cur then
-			table.insert(parts, "%#TabLineInd#▎ %#TabLineIdxSel#" .. idx .. " ")
-			width = width + 3 + #tostring(idx)
+			table.insert(parts, "%#TabLineIdxSel#" .. idx .. " ")
 		else
-			table.insert(parts, "%#TabLine#  %#TabLineIdx#" .. idx .. " ")
-			width = width + 3 + #tostring(idx)
+			table.insert(parts, "%#TabLineIdx#" .. idx .. " ")
 		end
-
-		if icon_str ~= "" then
-			table.insert(parts, icon_str)
-			width = width + icon_width
-		end
+		width = width + 1 + #tostring(idx)
 
 		local text_hl = is_cur and "%#TabLineSel#" or "%#TabLine#"
 		table.insert(parts, text_hl .. safe_name)
@@ -163,19 +141,21 @@ function M.render()
 
 		if is_mod then
 			local mod_hl = is_cur and "%#TabLineModSel#" or "%#TabLineMod#"
-			table.insert(parts, " " .. mod_hl .. "●")
+			table.insert(parts, mod_hl .. " o")
 			width = width + 2
 		end
 
 		if errs > 0 then
-			table.insert(parts, " %#TabLineErr# " .. errs)
-			width = width + 3 + #tostring(errs)
+			local err_hl = is_cur and "%#TabLineErrSel#" or "%#TabLineErr#"
+			table.insert(parts, err_hl .. " E" .. errs)
+			width = width + 2 + #tostring(errs)
 		elseif warns > 0 then
-			table.insert(parts, " %#TabLineWarn# " .. warns)
-			width = width + 3 + #tostring(warns)
+			local warn_hl = is_cur and "%#TabLineWarnSel#" or "%#TabLineWarn#"
+			table.insert(parts, warn_hl .. " W" .. warns)
+			width = width + 2 + #tostring(warns)
 		end
 
-		table.insert(parts, "  %#TabLineSep#│%X")
+		table.insert(parts, "%#TabLineFill#   %X")
 		width = width + 3
 
 		table.insert(items, { text = table.concat(parts), width = width })
@@ -186,7 +166,7 @@ function M.render()
 	local right = ""
 	local right_width = 0
 	if tab_count > 1 then
-		local label = " TAB " .. vim.fn.tabpagenr() .. "/" .. tab_count .. " "
+		local label = "tab " .. vim.fn.tabpagenr() .. "/" .. tab_count .. " "
 		right = "%#TabLineTab#" .. label
 		right_width = #label
 	end
@@ -213,15 +193,15 @@ function M.render()
 		end
 	end
 
-	local out = {}
+	local out = { " " }
 	if start_i > 1 then
-		table.insert(out, "%#TabLineTrunc# ")
+		table.insert(out, "%#TabLineTrunc#‹ ")
 	end
 	for i = start_i, end_i do
 		table.insert(out, items[i].text)
 	end
 	if end_i < #items then
-		table.insert(out, "%#TabLineTrunc# ")
+		table.insert(out, "%#TabLineTrunc#›")
 	end
 
 	table.insert(out, "%#TabLineFill#%=" .. right)
@@ -230,6 +210,14 @@ end
 
 function _G.NativeTabline()
 	return M.render()
+end
+
+function M.goto_index(idx)
+	local bufs = get_valid_buffers()
+	local target = bufs[idx]
+	if target and vim.api.nvim_buf_is_valid(target) then
+		vim.api.nvim_set_current_buf(target)
+	end
 end
 
 function M.setup()

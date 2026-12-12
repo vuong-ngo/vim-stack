@@ -15,7 +15,7 @@ echo "==> Installing minimal essential runtime dependencies..."
 
 if command -v pacman >/dev/null 2>&1; then
 	$SUDO pacman -S --needed --noconfirm \
-		neovim git ripgrep fd curl unzip "$CLIPBOARD_PKG"
+		neovim git ripgrep fd curl unzip tree-sitter-cli "$CLIPBOARD_PKG"
 
 elif command -v apt-get >/dev/null 2>&1; then
 	$SUDO apt-get update -y
@@ -27,7 +27,7 @@ elif command -v dnf >/dev/null 2>&1; then
 		neovim git ripgrep fd-find curl unzip "$CLIPBOARD_PKG"
 
 elif [ "$(uname -s)" = "Darwin" ] && command -v brew >/dev/null 2>&1; then
-	brew install neovim git ripgrep fd curl unzip
+	brew install neovim git ripgrep fd curl unzip tree-sitter
 
 else
 	echo "Error: Unsupported package manager. Please install core dependencies manually:" >&2

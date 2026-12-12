@@ -1,6 +1,6 @@
 -- ================================================
 -- Script: ui.lua
--- Description: Configures visual appearance, including Catppuccin Mocha theme with full transparency, Lualine statusline, and Bufferline tabs.
+-- Description: Configures visual appearance, including Catppuccin Mocha theme with full transparency, Lualine statusline, and inline color highlighting.
 -- ================================================
 
 return {
@@ -18,7 +18,6 @@ return {
 			auto_integrations = true,
 			integrations = {
 				blink_cmp = true,
-				bufferline = false, -- Disabled so Bufferline inherits custom pure transparent highlights without opaque Mocha override
 				mason = true,
 				gitsigns = true,
 				treesitter = true,
@@ -45,9 +44,9 @@ return {
 					StatusLine = { bg = "NONE" },
 					StatusLineNC = { bg = "NONE" },
 
-					TabLine = { bg = "NONE" },
+					TabLine = { bg = "NONE", fg = "#6c7086" },
 					TabLineFill = { bg = "NONE" },
-					TabLineSel = { bg = "NONE", fg = "#89dceb", bold = true },
+					TabLineSel = { bg = "NONE", fg = "#cdd6f4", bold = true, underline = true },
 
 					-- 2. Snacks Suite & Explorer Transparency
 					SnacksPicker = { bg = "NONE" },
@@ -106,30 +105,17 @@ return {
 					WhichKeyGroup = { fg = "#a1a1aa" },
 					WhichKeySeparator = { fg = "#52525b" },
 
-					-- 4. Bufferline Direct Pure Transparent Highlights
-					BufferLineFill = { bg = "NONE" },
-					BufferLineBackground = { bg = "NONE", fg = "#a1a1aa" },
-					BufferLineBufferVisible = { bg = "NONE", fg = "#71717a" },
-					BufferLineBufferSelected = { bg = "NONE", fg = "#f4f4f5", bold = true },
-					BufferLineSeparator = { fg = "#3f3f46", bg = "NONE" },
-					BufferLineSeparatorVisible = { fg = "#3f3f46", bg = "NONE" },
-					BufferLineSeparatorSelected = { fg = "#3f3f46", bg = "NONE" },
-					BufferLineIndicatorSelected = { fg = "#e4e4e7", bg = "NONE" },
-					BufferLineIndicatorVisible = { fg = "NONE", bg = "NONE" },
-					BufferLineModified = { fg = "#f59e0b", bg = "NONE" },
-					BufferLineModifiedSelected = { fg = "#f59e0b", bg = "NONE" },
-					BufferLineModifiedVisible = { fg = "#f59e0b", bg = "NONE" },
-					BufferLineCloseButton = { fg = "#71717a", bg = "NONE" },
-					BufferLineCloseButtonSelected = { fg = "#a1a1aa", bg = "NONE" },
-					BufferLineCloseButtonVisible = { fg = "#71717a", bg = "NONE" },
-					BufferLineTab = { bg = "NONE", fg = "#a1a1aa" },
-					BufferLineTabSelected = { bg = "NONE", fg = "#f4f4f5", bold = true },
-					BufferLineTabSeparator = { fg = "#3f3f46", bg = "NONE" },
-					BufferLineTabSeparatorSelected = { fg = "#3f3f46", bg = "NONE" },
-					BufferLineOffsetSeparator = { fg = "#3f3f46", bg = "NONE" },
-
 					-- CursorLine: soft translucent gray wash matching any dark terminal background
 					CursorLine = { bg = "#222222" },
+
+					-- Treesitter Sticky Context (Pure Graphite transparent separator)
+					TreesitterContext = { bg = "NONE" },
+					TreesitterContextLineNumber = { bg = "NONE", fg = "#71717a" },
+					TreesitterContextBottom = { sp = "#27272a", underline = true },
+
+					-- Diffview transparency
+					DiffviewNormal = { bg = "NONE" },
+					DiffviewFilePanelTitle = { fg = "#e4e4e7", bold = true },
 				}
 			end,
 		},
@@ -139,42 +125,37 @@ return {
 		end,
 	},
 
-	-- 2. Lualine Statusline (100% Transparent Terminal-Synced Style)
+	-- 2. Lualine Statusline (Catppuccin Mocha - 100% Transparent, Clear Mode & Full Info)
 	{
 		"nvim-lualine/lualine.nvim",
 		event = "VeryLazy",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		opts = function()
+			local function mode_hl(fg)
+				return {
+					a = { bg = "NONE", fg = fg, gui = "bold" },
+					b = { bg = "NONE", fg = "#a6adc8" },
+					c = { bg = "NONE", fg = "#cdd6f4" },
+					x = { bg = "NONE", fg = "#a6adc8" },
+					y = { bg = "NONE", fg = "#a6adc8" },
+					z = { bg = "NONE", fg = "#cdd6f4", gui = "bold" },
+				}
+			end
+
 			local transparent_theme = {
-				normal = {
-					a = { bg = "#e4e4e7", fg = "#18181b", gui = "bold" },
-					b = { bg = "NONE", fg = "#a1a1aa", gui = "bold" },
-					c = { bg = "NONE", fg = "#a1a1aa" },
-				},
-				insert = {
-					a = { bg = "#f59e0b", fg = "#18181b", gui = "bold" },
-					b = { bg = "NONE", fg = "#a1a1aa", gui = "bold" },
-					c = { bg = "NONE", fg = "#a1a1aa" },
-				},
-				visual = {
-					a = { bg = "#c084fc", fg = "#18181b", gui = "bold" },
-					b = { bg = "NONE", fg = "#a1a1aa", gui = "bold" },
-					c = { bg = "NONE", fg = "#a1a1aa" },
-				},
-				replace = {
-					a = { bg = "#f43f5e", fg = "#18181b", gui = "bold" },
-					b = { bg = "NONE", fg = "#a1a1aa", gui = "bold" },
-					c = { bg = "NONE", fg = "#a1a1aa" },
-				},
-				command = {
-					a = { bg = "#38bdf8", fg = "#18181b", gui = "bold" },
-					b = { bg = "NONE", fg = "#a1a1aa", gui = "bold" },
-					c = { bg = "NONE", fg = "#a1a1aa" },
-				},
+				normal = mode_hl("#89b4fa"),
+				insert = mode_hl("#f9e2af"),
+				visual = mode_hl("#cba6f7"),
+				replace = mode_hl("#f38ba8"),
+				command = mode_hl("#89dceb"),
+				terminal = mode_hl("#a6e3a1"),
 				inactive = {
-					a = { bg = "NONE", fg = "#71717a" },
-					b = { bg = "NONE", fg = "#71717a" },
-					c = { bg = "NONE", fg = "#71717a" },
+					a = { bg = "NONE", fg = "#585b70" },
+					b = { bg = "NONE", fg = "#585b70" },
+					c = { bg = "NONE", fg = "#585b70" },
+					x = { bg = "NONE", fg = "#585b70" },
+					y = { bg = "NONE", fg = "#585b70" },
+					z = { bg = "NONE", fg = "#585b70" },
 				},
 			}
 
@@ -182,110 +163,108 @@ return {
 				options = {
 					theme = transparent_theme,
 					section_separators = { left = "", right = "" },
-					component_separators = { left = "│", right = "│" },
+					component_separators = { left = "", right = "" },
 					globalstatus = true,
 					disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter", "snacks_dashboard" } },
 				},
 				sections = {
 					lualine_a = {
-						{
-							"mode",
-							fmt = string.upper,
-						},
+						{ "mode", fmt = string.upper, padding = { left = 1, right = 2 } },
 					},
 					lualine_b = {
-						{ "branch", icon = "󰘬" },
-						{ "diff", symbols = { added = " ", modified = " ", removed = " " } },
+						{ "branch", icon = "", color = { fg = "#cba6f7", gui = "bold" }, padding = { left = 0, right = 2 } },
+						{
+							"diff",
+							colored = true,
+							diff_color = {
+								added = { fg = "#a6e3a1" },
+								modified = { fg = "#f9e2af" },
+								removed = { fg = "#f38ba8" },
+							},
+							symbols = { added = "+", modified = "~", removed = "-" },
+							padding = { left = 0, right = 2 },
+						},
 					},
 					lualine_c = {
-						{ "diagnostics", symbols = { error = " ", warn = " ", info = " ", hint = "󰌵 " } },
-						{ "filetype", icon_only = true, separator = "", padding = { left = 1, right = 0 } },
-						{ "filename", path = 1 },
+						{
+							"filename",
+							path = 1,
+							color = { fg = "#cdd6f4", gui = "bold" },
+							symbols = { modified = " o", readonly = " ro" },
+							padding = { left = 0, right = 2 },
+						},
+						{
+							"diagnostics",
+							colored = true,
+							diagnostics_color = {
+								error = { fg = "#f38ba8", gui = "bold" },
+								warn = { fg = "#f9e2af" },
+								info = { fg = "#89dceb" },
+								hint = { fg = "#94e2d5" },
+							},
+							symbols = { error = "E:", warn = "W:", info = "I:", hint = "H:" },
+							padding = { left = 0, right = 1 },
+						},
 					},
 					lualine_x = {
-						{ "encoding", fmt = string.upper },
-						{ "fileformat", symbols = { unix = "LF", dos = "CRLF", mac = "CR" } },
+						{
+							function()
+								return vim.g.autoformat and "FMT" or ""
+							end,
+							color = { fg = "#fab387", gui = "bold" },
+							padding = { left = 1, right = 2 },
+						},
+						{
+							function()
+								local clients = vim.lsp.get_clients({ bufnr = 0 })
+								if #clients == 0 then
+									return ""
+								end
+								local names = {}
+								for _, client in ipairs(clients) do
+									table.insert(names, client.name)
+								end
+								return table.concat(names, ",")
+							end,
+							color = { fg = "#94e2d5" },
+							padding = { left = 0, right = 2 },
+						},
+						{
+							"filetype",
+							colored = false,
+							icons_enabled = false,
+							color = { fg = "#89b4fa" },
+							padding = { left = 0, right = 2 },
+						},
+						{
+							"encoding",
+							fmt = string.upper,
+							color = { fg = "#6c7086" },
+							padding = { left = 0, right = 1 },
+						},
+						{
+							"fileformat",
+							symbols = { unix = "LF", dos = "CRLF", mac = "CR" },
+							color = { fg = "#6c7086" },
+							padding = { left = 0, right = 2 },
+						},
 					},
-					lualine_y = { "progress" },
+					lualine_y = {
+						{ "progress", color = { fg = "#a6adc8" }, padding = { left = 0, right = 2 } },
+					},
 					lualine_z = {
-						{ "location" },
+						{ "location", color = { fg = "#cdd6f4", gui = "bold" }, padding = { left = 0, right = 1 } },
 					},
 				},
 			}
 		end,
 	},
 
-	-- 3. Bufferline Top Tab Bar (100% Transparent Terminal-Synced Tabs)
-	{
-		"akinsho/bufferline.nvim",
-		event = "VeryLazy",
-		dependencies = "nvim-tree/nvim-web-devicons",
-		opts = {
-			options = {
-				mode = "buffers",
-				separator_style = "thin",
-				indicator = {
-					icon = "▎",
-					style = "icon",
-				},
-				diagnostics = "nvim_lsp",
-				always_show_bufferline = true,
-				show_buffer_close_icons = true,
-				show_close_icon = false,
-				color_icons = true,
-				buffer_close_icon = "󰅖",
-				modified_icon = "●",
-				close_icon = "",
-				left_trunc_marker = "",
-				right_trunc_marker = "",
-				max_name_length = 18,
-				max_prefix_length = 15,
-				tab_size = 18,
-				diagnostics_indicator = function(count, level)
-					local icon = level:match("error") and " " or " "
-					return " " .. icon .. count
-				end,
-				offsets = {
-					{
-						filetype = "snacks_layout_box",
-						text = "󰙅 FILE EXPLORER",
-						text_align = "left",
-						highlight = "Directory",
-					},
-				},
-			},
-			highlights = {
-				fill = { bg = "NONE" },
-				background = { bg = "NONE", fg = "#a1a1aa" },
-				buffer_selected = { bg = "NONE", fg = "#f4f4f5", bold = true, italic = false },
-				buffer_visible = { bg = "NONE", fg = "#71717a" },
-				indicator_selected = { fg = "#e4e4e7", bg = "NONE" },
-				indicator_visible = { fg = "NONE", bg = "NONE" },
-				separator = { fg = "#3f3f46", bg = "NONE" },
-				separator_selected = { fg = "#3f3f46", bg = "NONE" },
-				separator_visible = { fg = "#3f3f46", bg = "NONE" },
-				modified = { fg = "#f59e0b", bg = "NONE" },
-				modified_selected = { fg = "#f59e0b", bg = "NONE" },
-				modified_visible = { fg = "#f59e0b", bg = "NONE" },
-				close_button = { fg = "#71717a", bg = "NONE" },
-				close_button_selected = { fg = "#a1a1aa", bg = "NONE" },
-				close_button_visible = { fg = "#71717a", bg = "NONE" },
-				tab = { bg = "NONE", fg = "#a1a1aa" },
-				tab_selected = { bg = "NONE", fg = "#f4f4f5", bold = true },
-				tab_separator = { fg = "#3f3f46", bg = "NONE" },
-				tab_separator_selected = { fg = "#3f3f46", bg = "NONE" },
-			},
-		},
-	},
-
-	-- 4. Color Highlighting (Hex, RGB, HSL, CSS Variables)
+	-- 3. Color Highlighting (Hex, RGB, HSL, CSS Variables; toggle via :HighlightColors Toggle)
 	{
 		"brenoprata10/nvim-highlight-colors",
-		ft = { "css", "scss", "rasi", "html", "javascript", "typescript", "lua", "json", "toml", "kdl" },
+		ft = { "css", "scss", "rasi", "html", "javascript", "typescript", "lua", "json", "toml", "kdl", "conf", "ini" },
 		cmd = { "HighlightColors" },
-		keys = {
-			{ "<leader>uc", "<cmd>HighlightColors Toggle<cr>", desc = "Toggle Color Highlighting" },
-		},
 		opts = {
 			render = "virtual", -- 'virtual': display a small colored square inline beside color codes without altering text background
 			virtual_symbol = "■",

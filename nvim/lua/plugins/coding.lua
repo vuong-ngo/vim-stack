@@ -1,6 +1,6 @@
 -- ================================================
 -- Script: coding.lua
--- Description: Configures autocompletion via Blink.cmp and auto-closing paired characters via Mini.pairs.
+-- Description: Configures autocompletion via Blink.cmp, Mini.pairs, Mini.ai textobjects, Nvim-Surround, and Treesitter autotag.
 -- ================================================
 
 return {
@@ -10,10 +10,36 @@ return {
 		event = "InsertEnter",
 		opts = {
 			modes = { insert = true, command = false, terminal = false },
+			skip_unbalanced = true,
+			markdown = true,
 		},
 	},
 
-	-- 2. Blink.cmp (Ultra-fast Rust-backed Autocomplete Engine)
+	-- 2. Mini.ai (Enhanced a/i textobjects: quotes, brackets, arguments, function calls)
+	{
+		"echasnovski/mini.ai",
+		event = "VeryLazy",
+		opts = {
+			n_lines = 500,
+		},
+	},
+
+	-- 3. Nvim-Surround (ys/cs/ds in normal mode, S in visual; preserves pure Vim s/S)
+	{
+		"kylechui/nvim-surround",
+		version = "*",
+		event = "VeryLazy",
+		opts = {},
+	},
+
+	-- 4. Auto-close & auto-rename HTML / JSX / TSX / XML tags
+	{
+		"windwp/nvim-ts-autotag",
+		event = { "BufReadPost", "BufNewFile" },
+		opts = {},
+	},
+
+	-- 5. Blink.cmp (Ultra-fast Rust-backed Autocomplete Engine)
 	{
 		"saghen/blink.cmp",
 		event = "InsertEnter",
@@ -29,9 +55,12 @@ return {
 				["<Down>"] = { "select_next", "fallback" },
 				["<C-p>"] = { "select_prev", "fallback_to_mappings" },
 				["<C-n>"] = { "select_next", "fallback_to_mappings" },
+				["<C-space>"] = { "show", "show_documentation", "hide_documentation" },
+				["<C-e>"] = { "hide", "fallback" },
+				["<C-u>"] = { "scroll_documentation_up", "fallback" },
+				["<C-d>"] = { "scroll_documentation_down", "fallback" },
 			},
 			appearance = {
-				use_nvim_cmp_as_default = true,
 				nerd_font_variant = "mono",
 			},
 			sources = {
@@ -57,7 +86,7 @@ return {
 				ghost_text = { enabled = true },
 				list = {
 					selection = {
-						preselect = true,
+						preselect = false,
 						auto_insert = false,
 					},
 				},

@@ -17,8 +17,11 @@ vim.opt.termguicolors = true
 vim.opt.pumblend = 0
 vim.opt.winblend = 0
 vim.opt.wrap = true
+vim.opt.linebreak = true
 vim.opt.scrolloff = 8
 vim.opt.sidescrolloff = 8
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
 
 -- Spell checking: Disabled globally to prevent underline noise
 vim.opt.spell = false
@@ -34,10 +37,7 @@ vim.opt.smartindent = true
 vim.opt.shiftround = true
 
 -- Code Formatting:
--- 1. Format-on-demand via <leader>cf (saves without altering spacing)
-vim.g.autoformat = false
-
--- 2. Respect project .editorconfig rules (indent_size, tab_width, end_of_line)
+-- Format-on-demand via <leader>cf (configured in conform.nvim); respect project .editorconfig
 vim.g.editorconfig = true
 
 -- Search settings
@@ -45,6 +45,7 @@ vim.opt.ignorecase = true
 vim.opt.smartcase = true
 vim.opt.incsearch = true
 vim.opt.hlsearch = true
+vim.opt.inccommand = "split" -- Live preview for :%s search & replace in a split
 
 -- Split window placement: new windows open right and below
 vim.opt.splitright = true
@@ -61,8 +62,11 @@ vim.opt.modeline = false -- Prevent false-positive E518 errors on text matching 
 vim.opt.autoread = true
 vim.opt.confirm = true -- Confirm dialog before closing modified files
 
--- Enable Neovim global statusline
+-- Enable Neovim global statusline & clean empty lines (mode shown in Lualine)
 vim.opt.laststatus = 3
+vim.opt.showmode = false
+vim.opt.fillchars = { eob = " " }
+vim.opt.shortmess:append("I")
 
 -- Whitespace display
 vim.opt.list = true
@@ -74,9 +78,17 @@ vim.opt.listchars = {
 	nbsp = "␣",
 }
 
--- Diagnostics display (prioritize errors, clean inline messages, detailed floats)
+-- Diagnostics display (prioritize errors, clean inline messages, unified Nerd Font signs)
 vim.diagnostic.config({
 	severity_sort = true,
+	signs = {
+		text = {
+			[vim.diagnostic.severity.ERROR] = " ",
+			[vim.diagnostic.severity.WARN] = " ",
+			[vim.diagnostic.severity.INFO] = " ",
+			[vim.diagnostic.severity.HINT] = "󰌵 ",
+		},
+	},
 	virtual_text = {
 		spacing = 4,
 		source = "if_many",
