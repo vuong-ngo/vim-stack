@@ -39,13 +39,15 @@ All plugin specifications reside strictly within `lua/plugins/` for automatic di
     ├── config/              # Core Neovim configuration
     │   ├── lazy.lua         # Plugin manager bootstrap (lazy.nvim)
     │   ├── options.lua      # Global settings (4-space indent, absolute line numbers, clipboard)
-    │   ├── keymaps.lua      # Core shortcuts (explorer, pickers, splits, terminal, LSP, format)
+    │   ├── keymaps.lua      # Core shortcuts (explorer, pickers, buffers, LSP, format, toggles)
+    │   ├── tmux.lua         # Zero-plugin Neovim <-> Tmux bridge (Ctrl+w hjkl nav, split resize, Tmux runner)
+    │   ├── tabline.lua      # Zero-plugin native buffer tabline (Catppuccin + devicons + diagnostics + 1..9 jump)
     │   └── autocmds.lua     # Automated event handlers (auto-reload, cursor restore, no-spell)
     └── plugins/             # Domain-specific plugin modules
-        ├── ui.lua           # Theme (Catppuccin Mocha), Lualine statusline, Bufferline tabs
-        ├── editor.lua       # Snacks suite (Explorer, Pickers, Terminal, Dashboard), Which-Key, GitSigns
-        ├── coding.lua       # Blink.cmp autocompletion, Mini.pairs auto-close quotes/brackets
-        └── lsp.lua          # Treesitter, Mason + Mason-LSPConfig, LSPConfig, Conform
+        ├── ui.lua           # Theme (Catppuccin Mocha), Lualine statusline, Color Highlighting
+        ├── editor.lua       # Snacks suite, Which-Key, GitSigns, Grug-Far, Diffview, Todo-Comments
+        ├── coding.lua       # Blink.cmp, Mini.pairs, Mini.ai, Nvim-Surround, TS-Autotag
+        └── lsp.lua          # Treesitter + Context, Mason + LSPConfig, Conform, Nvim-Lint
 ```
 
 ---
@@ -55,20 +57,27 @@ All plugin specifications reside strictly within `lua/plugins/` for automatic di
 | Domain           | Plugin                      | Architectural Role & Capabilities                                                |
 | :--------------- | :-------------------------- | :------------------------------------------------------------------------------- |
 | **Theme & UI**   | `catppuccin/nvim`           | Pastel colorscheme with 100% transparent terminal background                     |
-|                  | `nvim-lualine/lualine.nvim` | Bottom status bar with graphite powerline styling                                |
-|                  | `akinsho/bufferline.nvim`   | Top tab bar with flat buffer tabs                                                |
-|                  | `nvim-highlight-colors`     | Real-time color code highlighter (HEX, RGB, HSL, CSS vars, Tailwind)             |
-| **Workspace**    | `folke/snacks.nvim`         | Dashboard, file explorer, fuzzy pickers, floating terminal, bigfile optimizer    |
+|                  | `nvim-lualine/lualine.nvim` | Bottom status bar with active LSP display and graphite styling                   |
+|                  | `nvim-highlight-colors`     | Real-time inline color code highlighter (HEX, RGB, HSL, CSS vars)                |
+| **Workspace**    | `folke/snacks.nvim`         | Dashboard, file explorer, smart/fuzzy pickers, undo tree, floating terminal, bigfile |
 |                  | `folke/which-key.nvim`      | Keyboard shortcut popup guide                                                    |
 |                  | `lewis6991/gitsigns.nvim`   | In-editor Git gutter status indicators, line blame, and hunk preview             |
+|                  | `MagicDuck/grug-far.nvim`   | Project-wide ripgrep search & replace with live preview (`<leader>sr`)           |
+|                  | `sindrets/diffview.nvim`    | Full multi-file Git diff, 3-way merge conflict tool, and file/repo history       |
+|                  | `folke/todo-comments.nvim`  | Highlights & searches `TODO`/`FIXME`/`HACK`/`NOTE` comments (`<leader>ft`)       |
 | **Coding**       | `saghen/blink.cmp`          | Blazing-fast Rust-backed autocomplete engine with ghost text                     |
 |                  | `echasnovski/mini.pairs`    | Auto-close brackets, parentheses, and quotes                                     |
-| **LSP & Syntax** | `nvim-treesitter`           | Abstract Syntax Tree highlighting (core parsers + on-demand install)             |
-|                  | `mason.nvim`                | In-editor package manager for language servers and tools                         |
+|                  | `echasnovski/mini.ai`       | Enhanced `a`/`i` textobjects (quotes, brackets, arguments, function calls)       |
+|                  | `kylechui/nvim-surround`    | Surround editing (`ys`/`cs`/`ds`/`S`) while preserving pure Vim `s`/`S`          |
+|                  | `windwp/nvim-ts-autotag`    | Auto-close & auto-rename HTML / JSX / TSX / XML tags                             |
+| **LSP & Syntax** | `nvim-treesitter`           | Abstract Syntax Tree highlighting & folding (25+ core language parsers)          |
+|                  | `nvim-treesitter-context`   | Sticky function/class context header when scrolling long files (`<leader>uc`)    |
+|                  | `mason.nvim`                | In-editor package manager for language servers, linters, formatters (`:Mason`)   |
 |                  | `mason-lspconfig.nvim`      | Bridges installed Mason language servers directly to Neovim LSP                  |
 |                  | `neovim/nvim-lspconfig`     | Native LSP server configurations with `blink.cmp` capabilities                   |
 |                  | `folke/lazydev.nvim`        | Lua API type definitions and completion for Neovim config editing                |
-| **Formatting**   | `stevearc/conform.nvim`     | Format-on-demand via `<leader>cf` with LSP fallback                              |
+| **Format & Lint**| `stevearc/conform.nvim`     | Format via `<leader>cf` + optional Format-on-Save toggle (`<leader>uf`)          |
+|                  | `mfussenegger/nvim-lint`    | Async background linting (auto-runs installed linters like `ruff`/`shellcheck`)  |
 
 ---
 
@@ -78,9 +87,9 @@ All plugin specifications reside strictly within `lua/plugins/` for automatic di
 
 Formatting is managed by `stevearc/conform.nvim` configured directly in `lua/plugins/lsp.lua`:
 
-- **On-Demand Formatting Only:** Press `<leader>cf` in normal or visual mode to format explicitly (falls back to LSP formatting when no external formatter is configured). Saving files (`:w`) never alters spacing unexpectedly.
-- **Project Consistency (.editorconfig):** Strictly respects `.editorconfig` and project configuration files (`.prettierrc`, `pyproject.toml`, etc.) to guarantee formatting parity across repositories.
-- **Zero Language Hardcoding:** No bloat by default; add language-specific formatters to `formatters_by_ft` in `lua/plugins/lsp.lua` only when needed.
+- **On-Demand Formatting Only:** Press `<leader>cf` in normal or visual mode to format explicitly (falls back to LSP formatting when no external formatter is installed). Saving files (`:w`) never alters spacing unexpectedly.
+- **Mason-First Formatters (Zero Bridge Plugins):** Install any formatter via `:Mason` and `conform.nvim` picks it up automatically via Mason's `PATH` using smart fallback chains (`biome`/`prettierd`/`prettier`, `ruff_format`/`black`, `gofumpt`/`gofmt`, `stylua`, `shfmt`, `rustfmt`, `clang-format`, `taplo`, `sqlfluff`). Inspect active formatters anytime with `:ConformInfo`.
+- **Project Consistency (.editorconfig):** Strictly respects `.editorconfig`, filetype standards (tabs for Go/Makefile, 2-space for YAML/HTML), and project formatter configs (`.prettierrc`, `pyproject.toml`, `stylua.toml`).
 
 ### 2. Seamless Terminal Transparency
 
@@ -94,62 +103,97 @@ Configured in `lua/plugins/ui.lua` via `catppuccin/nvim`:
 
 ## ⌨️ Keybindings Reference
 
-All custom shortcuts use `<Space>` as `<leader>` and are organized by functional prefix (`f` Find, `c` Code, `s` Symbols, `x` Diagnostics, `q` Quickfix, `g` Git, `u` UI).
+All custom shortcuts use `<Space>` as `<leader>` and are organized into **7 cohesive groups** (`c` Code & LSP, `f` Find & Symbols, `g` Git & Diff, `s` Search & Replace, `t` Tmux & Runner, `u` UI & Toggles, `x` Diagnostics) plus `<leader>e` / `:Lexplore` / `:Lex` Explorer, `<leader><space>` Smart Find, and `<leader>1..9` direct tabline buffer jumps.
 
-### Navigation, Explorer & Find (`<leader>f`, `<leader>e`)
+### Navigation, Explorer & Find (`<leader>e`, `:Lex`, `<leader>f`, `<leader>s`)
 
-| Shortcut     | Action                                      |
-| :----------- | :------------------------------------------ |
-| `H` / `L`    | Switch to previous / next buffer            |
-| `<leader>e`  | Toggle sidebar file explorer                |
-| `<C-p>`      | Fuzzy find files (Ctrl+P)                   |
-| `<leader>ff` | Fuzzy find files                            |
-| `<leader>fg` | Live text search across workspace (ripgrep) |
-| `<leader>fr` | Browse recent files                         |
-| `<leader>fb` | Browse open buffers                         |
+| Shortcut / Command | Action                                                   |
+| :----------------- | :------------------------------------------------------- |
+| `<leader>e` / `:Lex` / `:Lexplore` | Toggle `Snacks.explorer` sidebar (`r` rename/move, optional dir arg) |
+| `H` / `L`         | Switch to previous / next buffer (`:bd` / `:bdo` delete) |
+| `<leader>1..9`    | Jump directly to numbered buffer on Native Tabline       |
+| `<C-w>h/j/k/l`    | Seamless navigation across Neovim splits & Tmux panes    |
+| `<C-Arrow>`       | Resize active Neovim split                               |
+| `<leader><space>` | Smart frecency file finder (buffers + recent + files)    |
+| `<C-p>` / `<leader>ff` | Fuzzy find files                                    |
+| `<leader>fg`      | Live text search across workspace (ripgrep)              |
+| `<leader>fw`      | Search word / visual selection under cursor              |
+| `<leader>sr` _(n/x)_ | Workspace Search & Replace (`grug-far`, current ext / selection) |
+| `<leader>sR`      | Workspace Search & Replace (all files)                   |
+| `<leader>fr`      | Browse recent files                                      |
+| `<leader>fb`      | Browse open buffers                                      |
+| `<leader>fs` / `fS` | Document / Workspace Symbols outline                   |
+| `<leader>ft`      | Search `TODO` / `FIXME` / `HACK` comments (`]t`/`[t`)    |
+| `<leader>fm` / `f"` | Browse Marks / Registers (Yank History)               |
+| `<leader>fu`      | Visual Undo History Tree                                 |
+| `<leader>fh` / `fk` / `fR` | Help pages / Keymaps / Resume last picker       |
 
-### Code, LSP, Symbols & Mason (`<leader>c`, `<leader>s`, `<leader>rn`)
+### Code & LSP (`<leader>c`)
 
 | Shortcut             | Action                         |
 | :------------------- | :----------------------------- |
 | `gd`                 | Jump to definition             |
 | `gr`                 | Find references across project |
 | `gI`                 | Jump to implementation         |
+| `gy`                 | Jump to type definition        |
 | `K`                  | Hover documentation            |
 | `<leader>ca` _(n/x)_ | Trigger code actions           |
-| `<leader>rn`         | Rename symbol workspace-wide   |
+| `<leader>cr`         | Rename symbol workspace-wide   |
 | `<leader>cf` _(n/v)_ | Format current document        |
-| `<leader>cm`         | Open Mason package manager     |
-| `<leader>ss`         | Document Symbols outline       |
-| `<leader>sS`         | Workspace Symbols search       |
+| `<leader>cL`         | LSP Health & attached clients  |
 
-### Diagnostics & Quickfix (`<leader>x`, `<leader>q`)
+### Diagnostics & Quickfix (`<leader>x`)
 
 | Shortcut     | Action                                |
 | :----------- | :------------------------------------ |
 | `[d` / `]d`  | Jump to previous / next diagnostic    |
 | `[e` / `]e`  | Jump to previous / next error         |
+| `[q` / `]q`  | Jump to previous / next quickfix item |
 | `<leader>xx` | Workspace diagnostics picker          |
 | `<leader>xd` | Current buffer diagnostics picker     |
 | `<leader>xl` | Open floating line diagnostic details |
-| `[q` / `]q`  | Jump to previous / next quickfix item |
-| `<leader>qo` | Open quickfix list window             |
-| `<leader>qc` | Close quickfix list window            |
 
 ### Git (`<leader>g`)
 
-| Shortcut     | Action                       |
-| :----------- | :--------------------------- |
-| `]h` / `[h`  | Jump to next / previous hunk |
-| `<leader>gb` | Show full Git blame for line |
-| `<leader>gp` | Preview Git hunk diff        |
+| Shortcut            | Action                                     |
+| :------------------ | :----------------------------------------- |
+| `]h` / `[h`         | Jump to next / previous hunk               |
+| `<leader>ga` _(n/v)_| Stage hunk / selected lines                |
+| `<leader>gu`        | Undo last staged hunk                      |
+| `<leader>gr` _(n/v)_| Reset hunk / selected lines                |
+| `<leader>gb`        | Show full Git blame for line               |
+| `<leader>gp`        | Preview Git hunk diff                      |
+| `<leader>gd`        | Side-by-side Git diff of current file      |
+| `<leader>gs`        | Git status picker (`Snacks.picker`)        |
+| `<leader>gl`        | Git commit log picker (`Snacks.picker`)    |
+| `<leader>gD`        | Git diff hunks picker (`Snacks.picker`)    |
+| `<leader>gB`        | Git branches picker (`Snacks.picker`)      |
+| `<leader>gv`        | Open Diffview (multi-file diff / 3-way merge) |
+| `<leader>gh` / `gH` | Diffview file history / repo history       |
+| `<leader>gq`        | Close Diffview                             |
+| `ih` _(o/x)_        | Select Git hunk text object (`vih`/`dih`)  |
 
-### UI Toggles & Terminal (`<leader>u`)
+### Tmux & Runner (`<leader>t`)
+
+| Shortcut             | Action                                                   |
+| :------------------- | :------------------------------------------------------- |
+| `<leader>tt`         | Focus or auto-create 28% bottom companion Tmux pane      |
+| `<leader>tr`         | Prompt & run command in companion Tmux pane              |
+| `<leader>tl`         | Re-run last Tmux command immediately                     |
+| `<leader>ts` _(n/x)_ | Send current line / visual selection to Tmux pane (REPL) |
+| `<leader>tz`         | Toggle Tmux pane zoom directly from Neovim               |
+
+### UI & Toggles (`<leader>u`)
 
 | Shortcut     | Action                                                   |
 | :----------- | :------------------------------------------------------- |
-| `<leader>uc` | Toggle color code highlighting on/off                    |
+| `<leader>uf` | Toggle Format-on-Save (`conform.nvim`, shows `FMT` badge)|
+| `<leader>uc` | Toggle sticky Treesitter function/class context header   |
 | `<leader>uh` | Toggle LSP inlay type & parameter hints                  |
+| `<leader>uz` | Toggle Zen Mode (`Snacks.zen`)                           |
+| `<leader>.`  | Toggle Scratch Buffer (`Snacks.scratch`)                 |
+| `<leader>S`  | Select / Browse Scratch Buffers (`Snacks.scratch.select`)|
+| `<leader>un` | Show notification history (`Snacks.notifier`)            |
 | `<C-/>`      | Toggle floating integrated terminal                      |
 | `<Esc><Esc>` | Exit terminal mode to normal mode (in `Snacks.terminal`) |
 
@@ -187,4 +231,4 @@ chmod +x install-deps.sh
 
 1. **No LazyVim Distro Bloat:** Uses pure `lazy.nvim` directly instead of importing `LazyVim/LazyVim`, eliminating unused defaults (`tokyonight`, `persistence`, `nvim-lint`, `flash`, `mini.comment`, etc.) without needing a `disabled.lua` override file.
 2. **Native Neovim Features First:** Relies on Neovim 0.10+ built-in `gc`/`gcc` commenting, built-in `[d`/`]d` diagnostic navigation, and native `vim.lsp.config` on Neovim 0.11+.
-3. **Pure Vim Motions Preserved:** Standard motions (`j`, `k`, `H`, `M`, `L`, `s`, `S`, `f`, `F`, `t`, `T`, `gi`) remain untouched across Vim, Neovim, and IdeaVim.
+3. **Pure Vim Motions Preserved:** Standard motions (`j`, `k`, `]]`, `[[`, `s`, `S`, `f`, `F`, `t`, `T`, `gi`) remain untouched across Vim, Neovim, and IdeaVim (only `H`/`L` are mapped to buffer cycling across all three).

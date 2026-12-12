@@ -1,78 +1,76 @@
 # Contributing to Vim Stack
 
-First off, thank you for considering contributing to **Vim Stack**! This project aims to maintain high parity between a minimal Vim configuration and an advanced Neovim environment so developers never lose their muscle memory.
+Thank you for contributing to **Vim Stack**. This repository maintains synchronized configurations across **Minimal Vim** (`vim/`), **Neovim** (`nvim/`), and **JetBrains IdeaVim** (`ideavim/`) so keybindings, UI conventions, and Tmux navigation stay consistent across environments.
 
 <p align="center">
-  <img src="assets/architecture.svg" alt="Synchronization Architecture" width="600" style="max-width: 100%; border-radius: 8px;" />
+  <img src="assets/architecture.svg" alt="Vim Stack Architecture" width="820" style="max-width: 100%; border-radius: 8px;" />
 </p>
 
 ---
 
-## 📜 The Keymap Sync Contract
-
-The most important rule in this repository is the **1:1 Keymap Parity Rule**:
+## Keymap & Behavior Sync Contract
 
 > [!IMPORTANT]
-> If you add, modify, or delete a keybinding in one configuration, you **must** apply the corresponding change to the other configuration and update all documentation tables.
+> When adding, changing, or removing a shared keybinding or behavior, update the equivalent configuration in all applicable editors and keep every README table in sync.
 
-* If you add a keybinding in Vim's **[.vimrc](vim/.vimrc)**, implement the equivalent feature or mapping in Neovim's **[keymaps.lua](nvim/lua/config/keymaps.lua)** and IdeaVim's **[.ideavimrc](ideavim/.ideavimrc)**.
-* If you upgrade a Neovim binding (e.g. mapping to a plugin like `Snacks.picker` instead of raw Vim command), keep the **same trigger key** (e.g., `<leader>e`, `<leader>ff`).
-* Update the keymap tables across the documentation:
-  1. The root **[README.md](README.md)**
-  2. The Vim configuration **[vim/README.md](vim/README.md)**
-  3. The Neovim configuration **[nvim/README.md](nvim/README.md)**
-  4. The IdeaVim configuration **[ideavim/README.md](ideavim/README.md)**
-
----
-
-## 📂 Configuration Architecture
-
-### Minimal Vim (`vim`)
-Keep this configuration lightweight and self-contained:
-* Avoid plugin managers or external packages.
-* Use Vim script features only.
-* Ensure configurations are compatible with standard stock Vim.
-* Read the **[vim/README.md](vim/README.md)** for details on hand-rolled comment functions or buffer management.
-
-### Modern Neovim (`nvim`)
-This editor configuration runs directly on **`lazy.nvim`** (without LazyVim distro overhead). Code is structured as follows:
-* **[init.lua](nvim/init.lua)**: Entry point loading options, `lazy.nvim`, autocmds, and keymaps.
-* **[lua/config/options.lua](nvim/lua/config/options.lua)**: Vim settings and options (tab stops, line numbers, clipboard settings).
-* **[lua/config/keymaps.lua](nvim/lua/config/keymaps.lua)**: Standard keymaps and synced sequences.
-* **[lua/config/autocmds.lua](nvim/lua/config/autocmds.lua)**: Event listener hooks (e.g. reload-on-change, restoring cursor position).
-* **[lua/plugins/](nvim/lua/plugins/)**: Submodules to configure and install plugins directly. Keep this lean and avoid duplicate plugins (e.g. we use `blink.cmp` instead of `nvim-cmp`, and `Snacks.terminal` instead of `toggleterm`).
-
-### JetBrains IdeaVim (`ideavim`)
-* **[.ideavimrc](ideavim/.ideavimrc)**: Production-ready configuration synchronized with Neovim & Vim keybindings for IntelliJ IDEA, Rider, DataGrip, PyCharm, WebStorm, and CLion.
+- **Shared bindings:** Keep `<Space>` as `<leader>`, preserve vanilla Vim motions (`j`, `k`, `s`, `S`, `f`, `t`, `gi`), and keep synchronized triggers aligned (`H`/`L`, `<leader>1..9`, `<C-w>h/j/k/l`, `:Lex` / `<leader>e`, `gcc`/`gc`, `<leader>cf`, `<leader>ff`/`<C-p>`, `<leader>fg`, `<leader>sr`).
+- **UI parity:** Keep Vim and Neovim aligned on 100% transparent Catppuccin Mocha styling (`bg=NONE`), underlined active buffer tabs, `o` as the unsaved/modified marker (nothing shown when saved), and mode shown in the statusline (`noshowmode` / `showmode = false`).
+- **Documentation to update on changes:**
+  1. [README.md](README.md)
+  2. [vim/README.md](vim/README.md)
+  3. [nvim/README.md](nvim/README.md)
+  4. [ideavim/README.md](ideavim/README.md)
 
 ---
 
-## 🛠️ How to Test Changes
+## Repository Architecture
 
-### Testing Vim Editor
-1. Make changes to `vim/.vimrc`.
-2. Test it locally by sourcing that specific file:
-   ```bash
-   vim -u vim/.vimrc
-   ```
-3. Verify that the new functionality operates smoothly and doesn't trigger start-up errors.
+### Minimal Vim (`vim/`)
+Self-contained, zero-plugin configuration for SSH sessions, containers, and minimal Linux environments:
+- **[vim/.vimrc](vim/.vimrc)**: Pure Vimscript only — no plugin manager or third-party packages. Includes native Catppuccin Mocha highlights, transparent tabline/statusline, `<C-w>h/j/k/l` Tmux bridge, `<leader>1..9` buffer jumps, Netrw `:Lex` defaults, `rg` `:grep`, and `ToggleCommentNative()` (`gcc`/`gc`).
 
-### Testing Neovim
-1. Make changes in `nvim/lua/config/` or `nvim/lua/plugins/`.
-2. Backup your existing `nvim` configuration if necessary and copy/symlink to `nvim/`:
-   ```bash
-   cp -r nvim ~/.config/nvim
-   ```
-3. Run Neovim to verify the plugins load correctly:
-   ```bash
-   nvim
-   ```
-4. Verify the changes using the `:Lazy` dashboard and test the synced keybindings.
+### Neovim (`nvim/`)
+Modular setup built directly on **`lazy.nvim`** (no LazyVim distribution overhead):
+- **[nvim/init.lua](nvim/init.lua)**: Entry point loading `options`, `lazy`, `autocmds`, `keymaps`, `tmux`, and `tabline`.
+- **[nvim/install-deps.sh](nvim/install-deps.sh)**: Idempotent OS runtime dependency installer (`neovim`, `git`, `ripgrep`, `fd`, `curl`, `unzip`, `tree-sitter-cli`, clipboard tool).
+- **[nvim/lua/config/](nvim/lua/config/)**:
+  - `lazy.lua`: `lazy.nvim` bootstrap (`defaults.lazy = true`, unused built-in plugins disabled).
+  - `options.lua`: Core editor options, diagnostics config, `laststatus = 3`, `showmode = false`.
+  - `keymaps.lua`: Leader groups, `:Lexplore`/`:Lex`/`:Explore` + `<leader>e`, `:Bd`/`:Bdo`, pickers, Zen mode, Scratch buffer, toggles.
+  - `autocmds.lua`: Yank highlight, safe `checktime` reload, cursor restore, auto-mkdir, split resize, `q`/`<Esc>` close helpers.
+  - `tmux.lua`: Zero-plugin `<C-w>h/j/k/l` Neovim-Tmux navigation, `<C-Arrow>` split resize, and `<leader>t*` Tmux runner pane commands.
+  - `tabline.lua`: Zero-plugin transparent native buffer tabline with `<leader>1..9` jump and mouse click handlers.
+- **[nvim/lua/plugins/](nvim/lua/plugins/)**: Four domain modules — keep plugins lazy-loaded and avoid duplicates (`ui.lua`, `editor.lua`, `coding.lua`, `lsp.lua`).
+
+### JetBrains IdeaVim (`ideavim/`)
+- **[ideavim/.ideavimrc](ideavim/.ideavimrc)**: Synchronized bindings for IntelliJ IDEA, Rider, DataGrip, PyCharm, WebStorm, and CLion.
 
 ---
 
-## 🧹 Code Quality Standards
+## Testing Changes
 
-* **Keep Comments Clean**: Maintain explanatory comments for all custom maps.
-* **Format Lua Code**: Neovim configurations must be formatted. If you edit `.lua` files, format them using `stylua` or let `conform.nvim` format them on save before committing.
-* **No Unused Code**: Avoid dead imports or duplicate plugins. Clean up speculative configurations.
+### Vim
+```bash
+vim -Nu vim/.vimrc
+```
+Verify startup has zero errors, `noswapfile` and `noshowmode` are active, `BufferTabLine()` renders cleanly, and `gcc`/`gc` skips blank lines.
+
+### Neovim
+```bash
+cp -r nvim ~/.config/nvim
+nvim --headless -c 'lua print("plugins:", #require("lazy").plugins())' +qa
+```
+Then open `nvim` interactively to verify `:Lazy`, `:checkhealth`, `<leader>e` / `:Lex`, `<C-w>h/j/k/l` inside Tmux, and transparent highlights.
+
+### Shell Scripts
+```bash
+bash -n nvim/install-deps.sh
+```
+
+---
+
+## Code Quality Standards
+
+- **Formatting:** Format Lua files with `stylua` (or `<leader>cf` via `conform.nvim`; Format-on-Save is off by default and toggleable with `<leader>uf`).
+- **Keep startup lean:** Lazy-load new Neovim plugins by event, command, filetype, or keymap; avoid adding redundant plugins when `snacks.nvim` or native Neovim 0.11+ APIs already provide the feature.
+- **No dead code or stale docs:** Remove unused mappings, variables, and outdated documentation references in the same commit.

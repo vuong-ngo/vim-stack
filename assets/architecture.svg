@@ -1,82 +1,101 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200" viewBox="0 0 600 200">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="320" viewBox="0 0 820 320">
   <defs>
-    <!-- Background Gradient -->
-    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#060913" />
-      <stop offset="100%" stop-color="#0a0f1d" />
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0c12" />
+      <stop offset="100%" stop-color="#11111b" />
     </linearGradient>
 
-    <!-- Glowing effect filters -->
-    <filter id="glow-green" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="5" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
-    <filter id="glow-blue" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="5" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
-    <filter id="glow-orange" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="5" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
-
-    <!-- Grid pattern -->
-    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255, 255, 255, 0.02)" stroke-width="1"/>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#cdd6f4" stroke-opacity="0.025" stroke-width="1" />
     </pattern>
 
-    <!-- Node Gradients -->
-    <linearGradient id="vim-node" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#10B981" />
-      <stop offset="100%" stop-color="#047857" />
-    </linearGradient>
-
-    <linearGradient id="neovim-node" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#06B6D4" />
-      <stop offset="100%" stop-color="#3B82F6" />
-    </linearGradient>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
   </defs>
 
-  <!-- Background -->
-  <rect width="600" height="200" rx="12" fill="url(#bg-grad)" />
-  <rect width="600" height="200" rx="12" fill="url(#grid)" />
+  <!-- Canvas -->
+  <rect width="820" height="320" rx="14" fill="url(#bg)" />
+  <rect width="820" height="320" rx="14" fill="url(#grid)" />
+  <rect x="0.5" y="0.5" width="819" height="319" rx="14" fill="none" stroke="#313244" stroke-width="1" />
 
-  <!-- Node 1: Minimal Vim (.vimrc) -->
-  <g transform="translate(40, 50)">
-    <rect width="160" height="80" rx="8" fill="url(#vim-node)" opacity="0.9" />
-    <rect width="160" height="80" rx="8" fill="none" stroke="#34D399" stroke-width="1.5" />
-    <text x="80" y="35" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="bold" font-size="14" fill="#FFFFFF">Minimal Vim</text>
-    <text x="80" y="55" text-anchor="middle" font-family="monospace" font-size="11" fill="#E2E8F0">.vimrc</text>
+  <!-- Title -->
+  <text x="410" y="32" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-weight="700" font-size="14" fill="#cdd6f4" letter-spacing="2">VIM-STACK ARCHITECTURE</text>
+
+  <!-- ==================== TOP ROW: 3 EDITORS ==================== -->
+  <!-- 1. Minimal Vim -->
+  <g transform="translate(36, 52)" filter="url(#shadow)">
+    <rect width="224" height="96" rx="10" fill="#11111b" stroke="#a6e3a1" stroke-opacity="0.65" stroke-width="1.3" />
+    <text x="16" y="25" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="13" fill="#a6e3a1">Minimal Vim</text>
+    <text x="208" y="25" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#6c7086">vim/.vimrc</text>
+    <line x1="16" y1="35" x2="208" y2="35" stroke="#313244" stroke-width="1" />
+    <g font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#a6adc8">
+      <text x="16" y="52">Zero plugins · SSH ready</text>
+      <text x="16" y="68">Native tabline + gcc/gc</text>
+      <text x="16" y="84">:Lex Netrw · &lt;C-w&gt;hjkl</text>
+    </g>
   </g>
 
-  <!-- Node 2: Keymap Sync Contract (Center) -->
-  <g transform="translate(240, 65)">
-    <rect width="120" height="50" rx="25" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5" filter="url(#glow-orange)" />
-    <text x="60" y="25" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="bold" font-size="11" fill="#FBBF24">1:1 PARITY</text>
-    <text x="60" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" fill="#94A3B8">Keymap Sync</text>
+  <!-- 2. Neovim IDE -->
+  <g transform="translate(290, 52)" filter="url(#shadow)">
+    <rect width="240" height="96" rx="10" fill="#11111b" stroke="#89b4fa" stroke-opacity="0.75" stroke-width="1.4" />
+    <text x="16" y="25" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="13" fill="#89b4fa">Neovim Main IDE</text>
+    <text x="224" y="25" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#6c7086">nvim/init.lua</text>
+    <line x1="16" y1="35" x2="224" y2="35" stroke="#313244" stroke-width="1" />
+    <g font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#a6adc8">
+      <text x="16" y="52">Pure lazy.nvim (~15ms boot)</text>
+      <text x="16" y="68">4 domains: ui · editor · coding · lsp</text>
+      <text x="16" y="84">Snacks · Blink · Mason · Diffview</text>
+    </g>
   </g>
 
-  <!-- Node 3: LazyVim (keymaps.lua) -->
-  <g transform="translate(400, 50)">
-    <rect width="160" height="80" rx="8" fill="url(#neovim-node)" opacity="0.9" />
-    <rect width="160" height="80" rx="8" fill="none" stroke="#22D3EE" stroke-width="1.5" />
-    <text x="80" y="35" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="bold" font-size="14" fill="#FFFFFF">Modern Neovim</text>
-    <text x="80" y="55" text-anchor="middle" font-family="monospace" font-size="11" fill="#E2E8F0">keymaps.lua</text>
+  <!-- 3. IdeaVim -->
+  <g transform="translate(560, 52)" filter="url(#shadow)">
+    <rect width="224" height="96" rx="10" fill="#11111b" stroke="#cba6f7" stroke-opacity="0.65" stroke-width="1.3" />
+    <text x="16" y="25" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="13" fill="#cba6f7">JetBrains IdeaVim</text>
+    <text x="208" y="25" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#6c7086">.ideavimrc</text>
+    <line x1="16" y1="35" x2="208" y2="35" stroke="#313244" stroke-width="1" />
+    <g font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#a6adc8">
+      <text x="16" y="52">IntelliJ · PyCharm · Rider</text>
+      <text x="16" y="68">surround · commentary · arg</text>
+      <text x="16" y="84">Synced &lt;Space&gt; &amp; H/L maps</text>
+    </g>
   </g>
 
-  <!-- Sync lines and arrows -->
-  <!-- Left to Center -->
-  <path d="M 200 90 L 230 90" fill="none" stroke="#10B981" stroke-width="2" stroke-dasharray="3,3" />
-  <polygon points="234,90 228,86 228,94" fill="#10B981" />
+  <!-- Connectors: Editors -> Shared Contract -->
+  <line x1="148" y1="148" x2="148" y2="176" stroke="#a6e3a1" stroke-width="1.5" stroke-dasharray="3,3" />
+  <polygon points="148,180 144,173 152,173" fill="#a6e3a1" />
 
-  <!-- Right to Center -->
-  <path d="M 400 90 L 370 90" fill="none" stroke="#06B6D4" stroke-width="2" stroke-dasharray="3,3" />
-  <polygon points="366,90 372,86 372,94" fill="#06B6D4" />
+  <line x1="410" y1="148" x2="410" y2="176" stroke="#89b4fa" stroke-width="1.5" stroke-dasharray="3,3" />
+  <polygon points="410,180 406,173 414,173" fill="#89b4fa" />
 
-  <!-- Update loop loop -->
-  <path d="M 120 130 C 120 170, 480 170, 480 130" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4,4" />
-  <!-- Arrows on loop -->
-  <polygon points="120,130 116,136 124,136" fill="#F59E0B" />
-  <polygon points="480,130 476,136 484,136" fill="#F59E0B" />
-  <text x="300" y="180" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#94A3B8" font-style="italic">Keep both configurations &amp; documentation updated together</text>
+  <line x1="672" y1="148" x2="672" y2="176" stroke="#cba6f7" stroke-width="1.5" stroke-dasharray="3,3" />
+  <polygon points="672,180 668,173 676,173" fill="#cba6f7" />
+
+  <!-- ==================== MIDDLE LAYER: SHARED CONTRACT ==================== -->
+  <g transform="translate(36, 182)" filter="url(#shadow)">
+    <rect width="748" height="44" rx="10" fill="#181825" stroke="#f9e2af" stroke-opacity="0.55" stroke-width="1.2" />
+    <text x="374" y="19" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="11" fill="#f9e2af" letter-spacing="1.5">SHARED MUSCLE MEMORY CONTRACT</text>
+    <text x="374" y="35" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.8" fill="#cdd6f4">&lt;Space&gt; Leader   ·   H / L &amp; &lt;leader&gt;1..9   ·   &lt;C-w&gt;hjkl   ·   :Lex / &lt;leader&gt;e   ·   gcc / gc   ·   &lt;leader&gt;cf</text>
+  </g>
+
+  <!-- Connectors: Contract -> Runtime Layer -->
+  <line x1="220" y1="226" x2="220" y2="250" stroke="#89dceb" stroke-width="1.5" stroke-dasharray="3,3" />
+  <polygon points="220,254 216,247 224,247" fill="#89dceb" />
+
+  <line x1="600" y1="226" x2="600" y2="250" stroke="#94e2d5" stroke-width="1.5" stroke-dasharray="3,3" />
+  <polygon points="600,254 596,247 604,247" fill="#94e2d5" />
+
+  <!-- ==================== BOTTOM LAYER: TMUX & THEME ==================== -->
+  <g transform="translate(36, 256)">
+    <rect width="364" height="44" rx="10" fill="#11111b" stroke="#89dceb" stroke-opacity="0.5" stroke-width="1.2" />
+    <text x="182" y="19" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="11" fill="#89dceb">Tmux Integration Layer</text>
+    <text x="182" y="34" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#a6adc8">Ctrl+b Prefix · Ctrl+w hjkl · Runner &lt;leader&gt;t · fzf Popups</text>
+  </g>
+
+  <g transform="translate(420, 256)">
+    <rect width="364" height="44" rx="10" fill="#11111b" stroke="#94e2d5" stroke-opacity="0.5" stroke-width="1.2" />
+    <text x="182" y="19" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="700" font-size="11" fill="#94e2d5">Unified Catppuccin Mocha Obsidian UI</text>
+    <text x="182" y="34" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="9.5" fill="#a6adc8">100% Transparent bg=NONE · Underlined Tabs · Clear 'o' Unsaved</text>
+  </g>
 </svg>

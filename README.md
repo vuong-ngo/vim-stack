@@ -50,23 +50,24 @@ The leader key is set to **`Space`** across all editors (Minimal Vim, Neovim, an
 
 | Key combination               |     Mode      | Minimal Vim (`vim`)               | Neovim (`nvim`)                  | IdeaVim (`ideavim`)          | Behavior Description                             |
 | :---------------------------- | :-----------: | :-------------------------------- | :------------------------------- | :--------------------------- | :----------------------------------------------- |
-| **`H` / `L`**                 |    Normal     | `SmartBufferPrev/Next()`          | `BufferLineCyclePrev/Next`       | `PreviousTab` / `NextTab`    | Switches to Previous / Next Buffer               |
-| **`<leader>e`**               |    Normal     | _Not bound_                       | `Snacks.explorer()`              | _Not bound_                  | Toggles the sidebar file explorer                |
+| **`H` / `L`**                 |    Normal     | `SmartBufferPrev/Next()`          | `:bprevious` / `:bnext`          | `PreviousTab` / `NextTab`    | Switches to Previous / Next Buffer               |
+| **`<leader>1..9`**            |    Normal     | `SmartBufferGoto(1..9)`           | `tabline.goto_index(1..9)`       | _Not bound_                  | Jumps directly to numbered buffer on Tabline     |
+| **`<C-w>h/j/k/l`**            |    Normal     | Native split + Tmux edge bridge   | Native split + Tmux edge bridge  | Native split nav             | Seamless navigation across splits & Tmux panes   |
+| **`<leader>e` / `:Lex`**      | Normal/Cmd    | Built-in Netrw (`:Lex` / `:Lexplore`) | `<leader>e` / `:Lex` (`Snacks.explorer`) | _Project tool window_        | Toggles sidebar file explorer                    |
 | **`Ctrl + P` / `<leader>ff`** |    Normal     | _Via `:find`_                     | `Snacks.picker.files()`          | `GotoFile`                   | Opens fuzzy file finder                          |
 | **`<leader>fb`**              |    Normal     | _Via `:ls` + `:b`_                | `Snacks.picker.buffers()`        | `Switcher`                   | Browse & switch open buffers                     |
-| **`<leader>fg`**              |    Normal     | _Via terminal / `:vimgrep`_       | `Snacks.picker.grep()`           | `FindInPath`                 | Searches text in project (Live Grep)             |
+| **`<leader>fg`**              |    Normal     | _Via `:grep` (`rg`)_              | `Snacks.picker.grep()`           | `FindInPath`                 | Searches text in project (Live Grep)             |
 | **`<leader>fr`**              |    Normal     | _Via `:browse oldfiles`_          | `Snacks.picker.recent()`         | `RecentFiles`                | Browse recent files                              |
-| **`<leader>sr`**              |    Normal     | _Via `:%s`_                       | _Via `:%s`_                      | `ReplaceInPath`              | Global workspace search & replace                |
+| **`<leader>sr`**              |    Normal     | _Via `:%s`_                       | `grug-far.nvim`                  | `ReplaceInPath`              | Global workspace search & replace                |
 | **`gcc` / `gc`**              | Normal/Visual | Native `ToggleCommentNative()`    | Native `gc` / `gcc` (Treesitter) | `set commentary`             | Toggles comments with language syntax            |
 | **`<leader>cf`**              |    Normal     | `FormatDocumentNative()` (`gg=G`) | `conform.format()`               | `ReformatCode`               | Format current document                          |
 | **`<leader>ca`**              |    Normal     | _Not bound_                       | `vim.lsp.buf.code_action()`      | `ShowIntentionActions`       | Show code actions / intentions                   |
-| **`<leader>rn`**              |    Normal     | _Not bound_                       | `vim.lsp.buf.rename()`           | `RenameElement`              | Rename symbol across workspace                   |
+| **`<leader>cr`** *(Nvim)* / **`<leader>rn`** *(IdeaVim)* | Normal | _Not bound_ | `vim.lsp.buf.rename()` | `RenameElement` | Rename symbol across workspace |
 | **`gd`**                      |    Normal     | _Via tags (`:tag`)_               | `vim.lsp.buf.definition()`       | `GotoDeclaration`            | Jump to definition / declaration                 |
 | **`gr`**                      |    Normal     | _Via search_                      | `Snacks.picker.lsp_references()` | `FindUsages`                 | Find references / usages                         |
 | **`gI`**                      |    Normal     | _Not bound_                       | `vim.lsp.buf.implementation()`   | `GotoImplementation`         | Jump to implementation                           |
 | **`K`**                       |    Normal     | Keywordprg (`:help`)              | `vim.lsp.buf.hover()`            | `QuickJavaDoc`               | Quick documentation hover                        |
 | **`[d` / `]d`**               |    Normal     | _Not bound_                       | Native `vim.diagnostic.jump()`   | `GotoPrevious/NextError`     | Jump to previous / next diagnostic               |
-| **`<leader>uc`**              |    Normal     | _Not bound_                       | `HighlightColors.toggle()`       | _Not bound_                  | Toggle inline color code highlighting            |
 | **`<leader>uh`**              |    Normal     | _Not bound_                       | `vim.lsp.inlay_hint` toggle      | _Not bound_                  | Toggle LSP inlay hints (types & parameter names) |
 | **`Esc`**                     |    Normal     | `:nohlsearch`                     | `:nohlsearch`                    | `:nohlsearch`                | Clears search highlights                         |
 
@@ -82,7 +83,7 @@ In addition to keymaps, both configurations establish consistent behaviors:
 - **Case-Sensitive Searching**: Searches are case-insensitive by default (`ignorecase`) but switch to case-sensitive if uppercase letters are included (`smartcase`).
 - **100% Terminal Transparency**: Inherits background and opacity directly from your terminal emulator across all terminal apps (Foot, Kitty, Alacritty, WezTerm, etc.).
 - **Translucent Gray CursorLine**: Subtle active line highlighting using a soft gray wash (`#222222` / `ctermbg=235`) that blends gently into dark terminal themes without harsh solid blocks.
-- **Transparent Buffer Tabline**: 100% transparent top file switching bar (`bg = NONE` across active and inactive tabs, `#f4f4f5` bold active label, `#a1a1aa` inactive, `#3f3f46` separators, `#f59e0b` modified dot) inheriting the terminal background across both Vim and Neovim.
+- **Zero-Plugin Native Buffer Tabline**: 100% transparent top buffer bar (`bg = NONE`) in both Minimal Vim (`BufferTabLine()`) and Neovim (`lua/config/tabline.lua` with vibrant Catppuccin Mocha highlights, devicons, per-buffer LSP error/warn badges, and mouse left/middle click).
 - **Zero Distraction**: Spell checking is disabled globally across all buffers.
 
 ---
