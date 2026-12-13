@@ -1,9 +1,9 @@
-" ================================================
-" Script: .vimrc
-" Description: Minimal zero-plugin Vim configuration with Catppuccin Mocha transparent styling, Tmux Ctrl+w hjkl bridge, native commenting, and Neovim keybind parity.
-" ================================================
+" ==============================================================================
+" File: .vimrc
+" Scope: Standalone Vim 8.2+ configuration without external plugins.
+" ==============================================================================
 
-" --- 1. GENERAL SETTINGS ---
+" --- 1. General Settings ---
 set nocompatible
 filetype plugin indent on
 syntax on
@@ -13,25 +13,25 @@ let maplocalleader = "\\"
 
 set encoding=utf-8
 set fileencoding=utf-8
-set hidden                      " Allow buffer switching without saving
+set hidden
 if has('mouse')
-    set mouse=a                 " Enable mouse support in all modes
+    set mouse=a
     if has('mouse_sgr')
-        set ttymouse=sgr        " Fix mouse clicks in modern terminals & tmux
+        set ttymouse=sgr
     endif
 endif
 if empty($SSH_CONNECTION)
-    set clipboard^=unnamed,unnamedplus " Sync with system clipboard locally
+    set clipboard^=unnamed,unnamedplus
 endif
-set backspace=indent,eol,start  " Make backspace behave naturally
-set history=1000                " Store command history
-set updatetime=250              " Faster CursorHold / update response
-set timeoutlen=300              " Fast leader key timeout
-set ttimeoutlen=10              " Instantaneous <Esc> in terminal Vim
+set backspace=indent,eol,start
+set history=1000
+set updatetime=250
+set timeoutlen=300
+set ttimeoutlen=10
 set nobackup nowritebackup noswapfile
-set autoread                    " Auto-reload files changed outside Vim
-set confirm                     " Confirm dialog before closing modified files
-set nomodeline                  " Prevent E518 errors on text matching vi:/vim:
+set autoread
+set confirm
+set nomodeline
 
 if has('persistent_undo')
     if !isdirectory(expand('~/.vim/undodir'))
@@ -41,96 +41,80 @@ if has('persistent_undo')
     set undodir=~/.vim/undodir
 endif
 
-" Use ripgrep for :grep when available
 if executable('rg')
     set grepprg=rg\ --vimgrep\ --smart-case
     set grepformat=%f:%l:%c:%m
 endif
 
 
-" --- 2. UI & APPEARANCE (100% Transparent Catppuccin Mocha, Synced with Neovim & Tmux) ---
-set number                      " Show absolute line numbers
-set cursorline                  " Highlight active line
-set showcmd                     " Show partial command in bottom bar
-set noshowmode                  " Mode is displayed cleanly in statusline
-set laststatus=2                " Always display statusline
-set showtabline=2               " Always display tabline (buffer tabs)
-set title                       " Set terminal title
-set scrolloff=8                 " Keep 8 lines visible above/below cursor
+" --- 2. UI & Highlights (Catppuccin Mocha palette, transparent background) ---
+set number
+set cursorline
+set showcmd
+set noshowmode
+set laststatus=2
+set showtabline=2
+set title
+set scrolloff=8
 set sidescrolloff=8
-set wildmenu                    " Visual completion popup for command mode
+set wildmenu
 set wildmode=longest:full,full
-set path+=**                    " Allow :find to search subdirectories recursively
+set path+=**
 set wildignore+=*/.git/*,*/node_modules/*
-set fillchars=eob:\ ,vert:│
+" Explicit stl/stlnc spaces prevent '^'/'=' fill chars when StatusLine uses bg=NONE
+set fillchars=eob:\ ,vert:\|,stl:\ ,stlnc:\ 
 set list
-set listchars=tab:▸\ ,trail:·,extends:❯,precedes:❮,nbsp:␣
+set listchars=tab:>\ ,trail:.,extends:>,precedes:<,nbsp:_
 
 if has("patch-8.2.0000") || has("nvim")
     set wildoptions=pum
 endif
 
-" Clean Netrw sidebar defaults for :Lexplore / :Lex
+" Netrw sidebar defaults for :Lexplore / :Lex
 let g:netrw_banner = 0
 let g:netrw_liststyle = 3
 let g:netrw_winsize = 25
 let g:netrw_browse_split = 0
 
 set background=dark
-
 if has("termguicolors")
     set termguicolors
 endif
 
-" --- Transparent Background & Catppuccin Mocha Palette ---
+" Core editor groups
 highlight clear Normal
 highlight Normal guibg=NONE ctermbg=NONE guifg=#cdd6f4 ctermfg=253
 highlight clear NormalNC
 highlight NormalNC guibg=NONE ctermbg=NONE guifg=#a6adc8 ctermfg=248
 
-" --- Active Line (CursorLine): Soft Translucent Gray Veil ---
 highlight clear CursorLine
-highlight CursorLine term=NONE cterm=NONE gui=NONE guibg=#222222 ctermbg=235
+highlight CursorLine term=NONE cterm=NONE gui=NONE guibg=#1e2030 ctermbg=235
 highlight clear CursorLineNr
 highlight CursorLineNr term=bold cterm=bold gui=bold guifg=#cdd6f4 ctermfg=254 guibg=NONE ctermbg=NONE
-
 highlight clear LineNr
 highlight LineNr term=NONE cterm=NONE gui=NONE guifg=#6c7086 ctermfg=243 guibg=NONE ctermbg=NONE
 
 highlight clear Visual
 highlight Visual term=NONE cterm=NONE gui=NONE guibg=#363a4f ctermbg=238
-
 highlight clear Search
 highlight Search term=NONE cterm=NONE gui=NONE guibg=#45475a guifg=#f9e2af ctermbg=239 ctermfg=223
 highlight clear IncSearch
 highlight IncSearch term=NONE cterm=NONE gui=NONE guibg=#94e2d5 guifg=#181825 ctermbg=115 ctermfg=234
 
-" --- Statusline (100% Transparent Catppuccin Mocha, Synced with Neovim Lualine) ---
-highlight clear StatusLine
-highlight StatusLine term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#cdd6f4 ctermfg=253
-highlight clear StatusLineNC
-highlight StatusLineNC term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#585b70 ctermfg=240
-highlight User1 guibg=NONE ctermbg=NONE guifg=#cdd6f4 ctermfg=253 gui=bold cterm=bold
-highlight User2 guibg=NONE ctermbg=NONE guifg=#fab387 ctermfg=216 gui=bold cterm=bold
-highlight User3 guibg=NONE ctermbg=NONE guifg=#89b4fa ctermfg=111 gui=NONE cterm=NONE
-highlight User4 guibg=NONE ctermbg=NONE guifg=#6c7086 ctermfg=243 gui=NONE cterm=NONE
-highlight User5 guibg=NONE ctermbg=NONE guifg=#a6adc8 ctermfg=248 gui=NONE cterm=NONE
-
-" --- Split Windows & Separators ---
+" Window separators & popups
 highlight clear VertSplit
-highlight VertSplit term=NONE cterm=NONE gui=NONE guifg=#313244 guibg=NONE ctermfg=236 ctermbg=NONE
+highlight VertSplit term=NONE cterm=NONE gui=NONE guifg=#6c7086 guibg=NONE ctermfg=243 ctermbg=NONE
 
-" --- Popup Menu (100% Transparent Pmenu) ---
 highlight clear Pmenu
 highlight Pmenu term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#cdd6f4 ctermfg=253
 highlight clear PmenuSel
-highlight PmenuSel term=bold cterm=bold gui=bold guibg=#313244 ctermbg=238 guifg=#cdd6f4 ctermfg=253
+highlight PmenuSel term=bold cterm=bold gui=bold guibg=#1e2030 ctermbg=235 guifg=#cdd6f4 ctermfg=253
 highlight clear PmenuSbar
 highlight PmenuSbar term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE
 highlight clear PmenuThumb
-highlight PmenuThumb term=NONE cterm=NONE gui=NONE guibg=#45475a ctermbg=238
+highlight PmenuThumb term=NONE cterm=NONE gui=NONE guibg=#6c7086 ctermbg=243
 highlight clear WildMenu
-highlight WildMenu term=bold cterm=bold gui=bold guibg=#313244 ctermbg=238 guifg=#cdd6f4 ctermfg=253
+highlight WildMenu term=bold cterm=bold gui=bold guibg=#1e2030 ctermbg=235 guifg=#cdd6f4 ctermfg=253
 
 highlight clear MatchParen
 highlight MatchParen term=bold cterm=bold gui=bold guibg=#45475a guifg=#89dceb ctermbg=239 ctermfg=117
@@ -147,91 +131,161 @@ highlight EndOfBuffer term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guif
 highlight clear SpecialKey
 highlight SpecialKey term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#585b70 ctermfg=240
 
-" --- Top Buffer Tabline (100% Transparent Catppuccin Mocha, Underline Active Tab) ---
-highlight clear TabLine
-highlight TabLine term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#6c7086 ctermfg=243
-highlight clear TabLineSel
-highlight TabLineSel term=bold,underline cterm=bold,underline gui=bold,underline guibg=NONE ctermbg=NONE guifg=#cdd6f4 ctermfg=253
-highlight clear TabLineIdx
-highlight TabLineIdx term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#585b70 ctermfg=240
-highlight clear TabLineIdxSel
-highlight TabLineIdxSel term=bold,underline cterm=bold,underline gui=bold,underline guibg=NONE ctermbg=NONE guifg=#89b4fa ctermfg=111
+" Statusline highlight groups
+highlight clear StatusLine
+highlight StatusLine term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#a6adc8 ctermfg=248
+highlight clear StatusLineNC
+highlight StatusLineNC term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#6c7086 ctermfg=243
+highlight StlDiv         guibg=NONE ctermbg=NONE guifg=#6c7086 ctermfg=243 gui=NONE cterm=NONE
+highlight StlModeNormal  guibg=NONE ctermbg=NONE guifg=#89b4fa ctermfg=111 gui=bold cterm=bold
+highlight StlModeInsert  guibg=NONE ctermbg=NONE guifg=#a6e3a1 ctermfg=150 gui=bold cterm=bold
+highlight StlModeVisual  guibg=NONE ctermbg=NONE guifg=#cba6f7 ctermfg=183 gui=bold cterm=bold
+highlight StlModeReplace guibg=NONE ctermbg=NONE guifg=#f38ba8 ctermfg=211 gui=bold cterm=bold
+highlight StlModeCommand guibg=NONE ctermbg=NONE guifg=#f9e2af ctermfg=223 gui=bold cterm=bold
+highlight StlModeTerm    guibg=NONE ctermbg=NONE guifg=#94e2d5 ctermfg=115 gui=bold cterm=bold
+highlight StlFile        guibg=NONE ctermbg=NONE guifg=#cdd6f4 ctermfg=253 gui=bold cterm=bold
+highlight StlMod         guibg=NONE ctermbg=NONE guifg=#f9e2af ctermfg=223 gui=bold cterm=bold
+highlight StlRo          guibg=NONE ctermbg=NONE guifg=#f38ba8 ctermfg=211 gui=NONE cterm=NONE
+highlight StlFt          guibg=NONE ctermbg=NONE guifg=#89b4fa ctermfg=111 gui=NONE cterm=NONE
+highlight StlMeta        guibg=NONE ctermbg=NONE guifg=#6c7086 ctermfg=243 gui=NONE cterm=NONE
+highlight StlMetaWarn    guibg=NONE ctermbg=NONE guifg=#fab387 ctermfg=216 gui=bold cterm=bold
+highlight StlPos         guibg=NONE ctermbg=NONE guifg=#cdd6f4 ctermfg=253 gui=bold cterm=bold
+
+" Tabline highlight groups
 highlight clear TabLineFill
-highlight TabLineFill term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=NONE ctermfg=NONE
-highlight clear TabLineMod
-highlight TabLineMod term=bold cterm=bold gui=bold guibg=NONE ctermbg=NONE guifg=#fab387 ctermfg=216
-highlight clear TabLineModSel
-highlight TabLineModSel term=bold,underline cterm=bold,underline gui=bold,underline guibg=NONE ctermbg=NONE guifg=#f9e2af ctermfg=223
+highlight TabLineFill   term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=NONE ctermfg=NONE
+highlight clear TabLine
+highlight TabLine       term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#6c7086 ctermfg=243
+highlight clear TabLineSel
+highlight TabLineSel    term=bold cterm=bold gui=bold guibg=NONE ctermbg=NONE guifg=#cdd6f4 ctermfg=253
+highlight TabLineIdx    term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#585b70 ctermfg=240
+highlight TabLineIdxSel term=bold cterm=bold gui=bold guibg=NONE ctermbg=NONE guifg=#89b4fa ctermfg=111
+highlight TabLineMod    term=bold cterm=bold gui=bold guibg=NONE ctermbg=NONE guifg=#fab387 ctermfg=216
+highlight TabLineModSel term=bold cterm=bold gui=bold guibg=NONE ctermbg=NONE guifg=#f9e2af ctermfg=223
+highlight TabLineCount  term=NONE cterm=NONE gui=NONE guibg=NONE ctermbg=NONE guifg=#a6adc8 ctermfg=248
 
-" --- Syntax Highlighting (Catppuccin Mocha Pastel) ---
-highlight Comment guifg=#9399b2 ctermfg=247 gui=italic cterm=italic
+" Syntax groups
+highlight Comment        guifg=#9399b2 ctermfg=247 gui=italic cterm=italic
 highlight SpecialComment guifg=#9399b2 ctermfg=247 gui=italic cterm=italic
-highlight Constant guifg=#fab387 ctermfg=216
-highlight String guifg=#a6e3a1 ctermfg=150
-highlight Character guifg=#a6e3a1 ctermfg=150
-highlight Number guifg=#fab387 ctermfg=216
-highlight Boolean guifg=#fab387 ctermfg=216
-highlight Float guifg=#fab387 ctermfg=216
-highlight Identifier guifg=#cdd6f4 ctermfg=253
-highlight Function guifg=#89dceb ctermfg=117 gui=bold cterm=bold
-highlight Statement guifg=#cba6f7 ctermfg=183 gui=bold cterm=bold
-highlight Conditional guifg=#cba6f7 ctermfg=183 gui=bold cterm=bold
-highlight Repeat guifg=#cba6f7 ctermfg=183 gui=bold cterm=bold
-highlight Label guifg=#cba6f7 ctermfg=183
-highlight Operator guifg=#94e2d5 ctermfg=115
-highlight Keyword guifg=#cba6f7 ctermfg=183 gui=bold cterm=bold
-highlight Exception guifg=#cba6f7 ctermfg=183
-highlight PreProc guifg=#f5c2e7 ctermfg=218
-highlight Include guifg=#f5c2e7 ctermfg=218
-highlight Define guifg=#f5c2e7 ctermfg=218
-highlight Macro guifg=#f5c2e7 ctermfg=218
-highlight PreCondit guifg=#f5c2e7 ctermfg=218
-highlight Type guifg=#f9e2af ctermfg=223 gui=bold cterm=bold
-highlight StorageClass guifg=#f9e2af ctermfg=223
-highlight Structure guifg=#f9e2af ctermfg=223
-highlight Typedef guifg=#f9e2af ctermfg=223
-highlight Special guifg=#f2cdcd ctermfg=224
-highlight SpecialChar guifg=#f2cdcd ctermfg=224
-highlight Delimiter guifg=#94e2d5 ctermfg=115
-highlight Todo guifg=#f9e2af guibg=#363a4f ctermfg=223 ctermbg=238 gui=bold,italic cterm=bold
-highlight WarningMsg guifg=#f9e2af guibg=NONE ctermfg=223 ctermbg=NONE
-highlight ErrorMsg guifg=#f38ba8 guibg=NONE ctermfg=211 ctermbg=NONE
-highlight Title guifg=#89dceb ctermfg=117 gui=bold cterm=bold
-highlight DiffAdd guifg=#a6e3a1 guibg=#233b32 ctermfg=150 ctermbg=236
-highlight DiffChange guifg=#f9e2af guibg=#383226 ctermfg=223 ctermbg=236
-highlight DiffDelete guifg=#f38ba8 guibg=#3e252e ctermfg=211 ctermbg=236 gui=NONE
-highlight DiffText guifg=#fab387 guibg=#453526 ctermfg=216 ctermbg=237 gui=bold
+highlight Constant       guifg=#fab387 ctermfg=216
+highlight String         guifg=#a6e3a1 ctermfg=150
+highlight Character      guifg=#a6e3a1 ctermfg=150
+highlight Number         guifg=#fab387 ctermfg=216
+highlight Boolean        guifg=#fab387 ctermfg=216
+highlight Float          guifg=#fab387 ctermfg=216
+highlight Identifier     guifg=#cdd6f4 ctermfg=253
+highlight Function       guifg=#89dceb ctermfg=117 gui=bold cterm=bold
+highlight Statement      guifg=#cba6f7 ctermfg=183 gui=bold cterm=bold
+highlight Conditional    guifg=#cba6f7 ctermfg=183 gui=bold cterm=bold
+highlight Repeat         guifg=#cba6f7 ctermfg=183 gui=bold cterm=bold
+highlight Label          guifg=#cba6f7 ctermfg=183
+highlight Operator       guifg=#94e2d5 ctermfg=115
+highlight Keyword        guifg=#cba6f7 ctermfg=183 gui=bold cterm=bold
+highlight Exception      guifg=#cba6f7 ctermfg=183
+highlight PreProc        guifg=#f5c2e7 ctermfg=218
+highlight Include        guifg=#f5c2e7 ctermfg=218
+highlight Define         guifg=#f5c2e7 ctermfg=218
+highlight Macro          guifg=#f5c2e7 ctermfg=218
+highlight PreCondit      guifg=#f5c2e7 ctermfg=218
+highlight Type           guifg=#f9e2af ctermfg=223 gui=bold cterm=bold
+highlight StorageClass   guifg=#f9e2af ctermfg=223
+highlight Structure      guifg=#f9e2af ctermfg=223
+highlight Typedef        guifg=#f9e2af ctermfg=223
+highlight Special        guifg=#f2cdcd ctermfg=224
+highlight SpecialChar    guifg=#f2cdcd ctermfg=224
+highlight Delimiter      guifg=#94e2d5 ctermfg=115
+highlight Todo           guifg=#f9e2af guibg=#363a4f ctermfg=223 ctermbg=238 gui=bold,italic cterm=bold
+highlight WarningMsg     guifg=#f9e2af guibg=NONE ctermfg=223 ctermbg=NONE
+highlight ErrorMsg       guifg=#f38ba8 guibg=NONE ctermfg=211 ctermbg=NONE
+highlight Title          guifg=#89dceb ctermfg=117 gui=bold cterm=bold
+highlight DiffAdd        guifg=#a6e3a1 guibg=#233b32 ctermfg=150 ctermbg=236
+highlight DiffChange     guifg=#f9e2af guibg=#383226 ctermfg=223 ctermbg=236
+highlight DiffDelete     guifg=#f38ba8 guibg=#3e252e ctermfg=211 ctermbg=236 gui=NONE
+highlight DiffText       guifg=#fab387 guibg=#453526 ctermfg=216 ctermbg=237 gui=bold
 
-" --- Statusline (Transparent, Clear Mode, Full Info, Unsaved 'o') ---
-function! StatusLineMode() abort
+
+" --- 3. Statusline ---
+function! s:ModeInfo(winwidth) abort
     let l:m = mode()
-    if l:m ==# 'n'
-        return 'NORMAL'
-    elseif l:m ==# 'i'
-        return 'INSERT'
-    elseif l:m ==# 'v' || l:m ==# 'V' || l:m ==# "\<C-v>"
-        return 'VISUAL'
-    elseif l:m ==# 'R'
-        return 'REPLACE'
-    elseif l:m ==# 'c'
-        return 'COMMAND'
-    elseif l:m ==# 't'
-        return 'TERMINAL'
-    endif
-    return toupper(l:m)
+    let l:map = {
+        \ 'n':  ['NORMAL',   'N',  'StlModeNormal'],
+        \ 'no': ['NORMAL',   'N',  'StlModeNormal'],
+        \ 'i':  ['INSERT',   'I',  'StlModeInsert'],
+        \ 'ic': ['INSERT',   'I',  'StlModeInsert'],
+        \ 'v':  ['VISUAL',   'V',  'StlModeVisual'],
+        \ 'V':  ['V-LINE',   'VL', 'StlModeVisual'],
+        \ "\<C-v>": ['V-BLK', 'VB', 'StlModeVisual'],
+        \ 's':  ['SELECT',   'S',  'StlModeVisual'],
+        \ 'S':  ['S-LINE',   'SL', 'StlModeVisual'],
+        \ 'R':  ['REPLACE',  'R',  'StlModeReplace'],
+        \ 'c':  ['COMMAND',  'C',  'StlModeCommand'],
+        \ 't':  ['TERMINAL', 'T',  'StlModeTerm'],
+        \ }
+    let l:info = get(l:map, l:m, get(l:map, l:m[0], ['NORMAL', 'N', 'StlModeNormal']))
+    let l:label = a:winwidth < 70 ? l:info[1] : l:info[0]
+    return [l:label, l:info[2]]
 endfunction
 
-set statusline=
-set statusline+=\ %3*%{StatusLineMode()}%*
-set statusline+=\ \ %1*%f%*
-set statusline+=%2*%{&modified?'\ o':''}%{&readonly?'\ ro':''}%*
-set statusline+=%=
-set statusline+=%3*%{empty(&filetype)?'':&filetype}%*
-set statusline+=\ \ %4*%{toupper(empty(&fileencoding)?&encoding:&fileencoding)}\ %{&fileformat==#'unix'?'LF':(&fileformat==#'dos'?'CRLF':'CR')}%*
-set statusline+=\ \ %5*%p%%%*
-set statusline+=\ \ %1*%l:%c%*\ 
+function! RenderStatusLine() abort
+    let l:winid = get(g:, 'statusline_winid', win_getid())
+    let l:active = (l:winid == win_getid())
+    let l:w = winwidth(win_id2win(l:winid))
+    let l:buf = winbufnr(win_id2win(l:winid))
 
-" --- Buffer Tabline (Zero Plugins, 100% Transparent Catppuccin Mocha) ---
+    let l:path = bufname(l:buf)
+    let l:fname = empty(l:path) ? '[No Name]' : (l:w < 85 ? fnamemodify(l:path, ':t') : fnamemodify(l:path, ':~:.'))
+    let l:fname = substitute(l:fname, '%', '%%', 'g')
+    let l:mod = getbufvar(l:buf, '&modified')
+    let l:ro = empty(getbufvar(l:buf, '&buftype')) && (getbufvar(l:buf, '&readonly') || !getbufvar(l:buf, '&modifiable'))
+
+    if !l:active
+        let l:nc = ' ' . l:fname . (l:mod ? ' *' : '') . (l:ro ? ' [RO]' : '')
+        return '%#StatusLineNC#' . l:nc . '%<%=' . '%l:%c '
+    endif
+
+    let l:div = ' %#StlDiv#| '
+    let [l:mlabel, l:mhl] = s:ModeInfo(l:w)
+
+    " Left: mode | file + flags (%< ensures truncation cuts long paths instead of the mode)
+    let l:out = ' %#' . l:mhl . '#' . l:mlabel . l:div
+    let l:out .= '%#StlFile#' . l:fname
+    if l:mod
+        let l:out .= '%#StlMod# *'
+    endif
+    if l:ro
+        let l:out .= '%#StlRo# [RO]'
+    endif
+    let l:out .= '%<%='
+
+    " Right: filetype | encoding/EOL | cursor position
+    let l:right = []
+    let l:ft = getbufvar(l:buf, '&filetype')
+    if !empty(l:ft)
+        call add(l:right, '%#StlFt#' . l:ft)
+    endif
+
+    let l:enc = toupper(empty(getbufvar(l:buf, '&fileencoding')) ? &encoding : getbufvar(l:buf, '&fileencoding'))
+    let l:ff_raw = getbufvar(l:buf, '&fileformat')
+    let l:ff = l:ff_raw ==# 'unix' ? 'LF' : (l:ff_raw ==# 'dos' ? 'CRLF' : 'CR')
+    if l:enc !=# 'UTF-8' || l:ff !=# 'LF'
+        call add(l:right, '%#StlMetaWarn#' . l:enc . ' ' . l:ff)
+    elseif l:w >= 95
+        call add(l:right, '%#StlMeta#' . l:enc . ' ' . l:ff)
+    endif
+
+    if l:w < 70
+        call add(l:right, '%#StlPos#%l:%c ')
+    else
+        call add(l:right, '%#StlMeta#Ln %#StlPos#%l%#StlMeta#, Col %#StlPos#%c ')
+    endif
+
+    return l:out . join(l:right, l:div)
+endfunction
+
+set statusline=%!RenderStatusLine()
+
+
+" --- 4. Buffer Tabline ---
 function! s:GetValidBuffers() abort
     let l:bufs = []
     for l:b in range(1, bufnr('$'))
@@ -255,98 +309,95 @@ endfunction
 
 function! BufferTabLine() abort
     let l:bufs = s:GetValidBuffers()
+    if empty(l:bufs)
+        return '%#TabLineFill#'
+    endif
     let l:cur = bufnr('%')
-    let l:line = ' '
+    let l:line = '%#TabLineFill# '
     let l:tab_idx = 1
+    let l:cur_pos = 1
     let l:has_click = has('statusline_click')
 
     for l:b in l:bufs
         let l:name = fnamemodify(bufname(l:b), ':t')
-        if empty(l:name)
-            let l:name = '[No Name]'
-        else
-            let l:name = substitute(l:name, '%', '%%', 'g')
-        endif
+        let l:name = empty(l:name) ? '[No Name]' : substitute(l:name, '%', '%%', 'g')
         let l:is_mod = getbufvar(l:b, '&modified')
         let l:click_start = l:has_click ? ('%' . l:b . '[BufferTabClick]') : ''
         let l:click_end = l:has_click ? '%[]' : ''
 
         if l:b == l:cur
+            let l:cur_pos = l:tab_idx
             let l:line .= l:click_start . '%#TabLineIdxSel#' . l:tab_idx . ' %#TabLineSel#' . l:name
             if l:is_mod
-                let l:line .= '%#TabLineModSel# o'
+                let l:line .= '%#TabLineModSel#*'
             endif
-            let l:line .= '%#TabLineFill#   ' . l:click_end
         else
             let l:line .= l:click_start . '%#TabLineIdx#' . l:tab_idx . ' %#TabLine#' . l:name
             if l:is_mod
-                let l:line .= '%#TabLineMod# o'
+                let l:line .= '%#TabLineMod#*'
             endif
-            let l:line .= '%#TabLineFill#   ' . l:click_end
         endif
+        let l:line .= '%#TabLineFill#   ' . l:click_end
         let l:tab_idx += 1
     endfor
 
-    let l:line .= '%#TabLineFill#%='
-    return l:line
+    let l:right = len(l:bufs) > 1 ? ('%#TabLineCount#' . l:cur_pos . '/' . len(l:bufs) . ' ') : ''
+    return l:line . '%#TabLineFill#%=' . l:right
 endfunction
 
 set tabline=%!BufferTabLine()
 
 
-" --- 3. INDENTATION & WRAPPING ---
-set expandtab                   " Convert tabs to spaces
-set tabstop=4                   " 1 tab = 4 spaces
-set shiftwidth=4                " Indent width = 4 spaces
-set softtabstop=4               " 4 spaces for backspace/tab
-set shiftround                  " Round indent to multiple of shiftwidth
-set autoindent                  " Copy indent from current line
-set smartindent                 " Smart indenting for code
-set wrap                        " Wrap long lines
-set linebreak                   " Wrap lines at convenient points (words)
+" --- 5. Indentation & Wrapping ---
+set expandtab
+set tabstop=4
+set shiftwidth=4
+set softtabstop=4
+set shiftround
+set autoindent
+set smartindent
+set wrap
+set linebreak
 
 
-" --- 4. AUTOCOMMANDS (Synced with Neovim autocmds.lua) ---
-augroup VimCoreErgonomics
+" --- 6. Autocommands ---
+augroup VimCoreAutocmds
     autocmd!
-    " Enforce 4-space tab indentation (except Makefiles)
+    " Default 4-space indentation except Makefiles
     autocmd FileType * if &filetype !=# 'make' | setlocal tabstop=4 shiftwidth=4 softtabstop=4 expandtab | endif
-    " Disable auto-comment leader on o / O
+    " Do not insert comment leaders automatically on o / O
     autocmd FileType * setlocal formatoptions-=r formatoptions-=o
-    " Disable line wrap on Markdown to keep wide tables intact
+    " Keep wide Markdown tables unwrapped
     autocmd FileType markdown setlocal nowrap
-    " Auto-reload files changed outside Vim (safe outside cmdwin)
+    " Check for external file modifications on focus/enter/idle
     autocmd FocusGained,BufEnter,CursorHold * if getcmdwintype() ==# '' && &buftype !=# 'nofile' | silent! checktime | endif
-    " Restore last cursor position (exclude git commit/rebase & special buffers)
+    " Restore last cursor position on buffer read (excluding git commit/rebase)
     autocmd BufReadPost * if empty(&buftype) && index(['gitcommit', 'gitrebase'], &filetype) < 0 && line("'\"") > 0 && line("'\"") <= line('$') | execute 'normal! g`"' | endif
-    " Auto-balance splits on terminal / Tmux pane resize
+    " Rebalance splits on terminal resize
     autocmd VimResized * silent! tabdo wincmd =
-    " Auto-create missing parent directories on save
+    " Create missing parent directories before write
     autocmd BufWritePre * if expand('<afile>') !~# '^\a\+://' | call mkdir(expand('<afile>:p:h'), 'p') | endif
-    " Close help / quickfix windows cleanly with 'q' or '<Esc>'
+    " Close help and quickfix buffers with q or <Esc>
     autocmd FileType help,qf setlocal nobuflisted | nnoremap <buffer><silent> q :close<CR> | nnoremap <buffer><silent> <Esc> :close<CR>
 augroup END
 
 
-" --- 5. SEARCH OPTIONS ---
-set ignorecase                  " Case-insensitive searching...
-set smartcase                   " ...unless search contains capital letters
-set hlsearch                    " Highlight search results
-set incsearch                   " Search incrementally as characters are typed
+" --- 7. Search ---
+set ignorecase
+set smartcase
+set hlsearch
+set incsearch
 
 
-" --- 6. SPLITS, TMUX BRIDGE & NAVIGATION ---
-set splitbelow                  " Horizontal split opens below
-set splitright                  " Vertical split opens right
+" --- 8. Splits, Tmux Navigation & Keymaps ---
+set splitbelow
+set splitright
 
-" Clear Search Highlight
 nnoremap <silent> <Esc> :nohlsearch<CR>
-
-" Keep visual selection when indenting / outdenting
 xnoremap <silent> < <gv
 xnoremap <silent> > >gv
 
-" Seamless Vim <-> Tmux Navigation via Ctrl+w + h/j/k/l (Zero Plugins)
+" Cross from Vim splits into neighboring Tmux panes via Ctrl+w h/j/k/l
 function! s:TmuxNavigate(dir, tmux_flag) abort
     let l:win_before = winnr()
     execute 'wincmd ' . a:dir
@@ -360,14 +411,13 @@ nnoremap <silent> <C-w>j :call <SID>TmuxNavigate('j', 'D')<CR>
 nnoremap <silent> <C-w>k :call <SID>TmuxNavigate('k', 'U')<CR>
 nnoremap <silent> <C-w>l :call <SID>TmuxNavigate('l', 'R')<CR>
 
-" Buffer Switching (H / L and <leader>1..9 matching Tabline indices)
+" Buffer navigation (H / L and <leader>1..9)
 function! SmartBufferNext() abort
     let l:bufs = s:GetValidBuffers()
     if len(l:bufs) <= 1
         return
     endif
-    let l:cur = bufnr('%')
-    let l:idx = index(l:bufs, l:cur)
+    let l:idx = index(l:bufs, bufnr('%'))
     execute 'buffer ' . (l:idx < 0 ? l:bufs[0] : l:bufs[(l:idx + 1) % len(l:bufs)])
 endfunction
 
@@ -376,8 +426,7 @@ function! SmartBufferPrev() abort
     if len(l:bufs) <= 1
         return
     endif
-    let l:cur = bufnr('%')
-    let l:idx = index(l:bufs, l:cur)
+    let l:idx = index(l:bufs, bufnr('%'))
     execute 'buffer ' . (l:idx < 0 ? l:bufs[-1] : l:bufs[(l:idx - 1 + len(l:bufs)) % len(l:bufs)])
 endfunction
 
@@ -394,18 +443,18 @@ for s:i in range(1, 9)
     execute 'nnoremap <silent> <leader>' . s:i . ' :call SmartBufferGoto(' . s:i . ')<CR>'
 endfor
 
-" Quickfix List Navigation
+" Quickfix navigation
 nnoremap <silent> [q :cprev<CR>
 nnoremap <silent> ]q :cnext<CR>
 nnoremap <silent> <leader>qo :copen<CR>
 nnoremap <silent> <leader>qc :cclose<CR>
 
-" Terminal Mode Escape
+" Exit terminal mode
 if has('terminal')
     tnoremap <Esc><Esc> <C-\><C-n>
 endif
 
-" Document Formatting (<leader>cf)
+" Re-indent whole file while preserving view (<leader>cf)
 function! FormatDocumentNative() abort
     let l:view = winsaveview()
     silent keepjumps normal! gg=G
@@ -414,9 +463,7 @@ endfunction
 nnoremap <silent> <leader>cf :call FormatDocumentNative()<CR>
 
 
-" ============================================================
-" --- 7. PURE NATIVE CODE COMMENTING (ZERO PLUGINS) ---
-" ============================================================
+" --- 9. Native Line/Block Commenting (gcc / gc) ---
 function! ToggleCommentNative() range abort
     let l:comment = '#'
     let l:end_comment = ''
@@ -436,7 +483,6 @@ function! ToggleCommentNative() range abort
 
     for l:i in range(a:firstline, a:lastline)
         let l:line = getline(l:i)
-        " Skip blank lines when toggling comments
         if l:line =~# '^\s*$'
             continue
         endif
