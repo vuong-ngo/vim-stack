@@ -1,10 +1,10 @@
 -- ================================================
--- Script: coding.lua
--- Description: Configures autocompletion via Blink.cmp, Mini.pairs, Mini.ai textobjects, Nvim-Surround, and Treesitter autotag.
+-- File: coding.lua
+-- Completion engine (blink.cmp with friendly-snippets) and auto-pairs (mini.pairs).
 -- ================================================
 
 return {
-	-- 1. Mini.pairs (Auto-close brackets, quotes, and parentheses)
+	-- 1. Mini.pairs (auto-close brackets and quotes in insert mode)
 	{
 		"echasnovski/mini.pairs",
 		event = "InsertEnter",
@@ -15,31 +15,7 @@ return {
 		},
 	},
 
-	-- 2. Mini.ai (Enhanced a/i textobjects: quotes, brackets, arguments, function calls)
-	{
-		"echasnovski/mini.ai",
-		event = "VeryLazy",
-		opts = {
-			n_lines = 500,
-		},
-	},
-
-	-- 3. Nvim-Surround (ys/cs/ds in normal mode, S in visual; preserves pure Vim s/S)
-	{
-		"kylechui/nvim-surround",
-		version = "*",
-		event = "VeryLazy",
-		opts = {},
-	},
-
-	-- 4. Auto-close & auto-rename HTML / JSX / TSX / XML tags
-	{
-		"windwp/nvim-ts-autotag",
-		event = { "BufReadPost", "BufNewFile" },
-		opts = {},
-	},
-
-	-- 5. Blink.cmp (Ultra-fast Rust-backed Autocomplete Engine)
+	-- 2. Blink.cmp (completion engine)
 	{
 		"saghen/blink.cmp",
 		event = "InsertEnter",
@@ -65,16 +41,6 @@ return {
 			},
 			sources = {
 				default = { "lsp", "path", "snippets", "buffer" },
-				per_filetype = {
-					lua = { inherit_defaults = true, "lazydev" },
-				},
-				providers = {
-					lazydev = {
-						name = "LazyDev",
-						module = "lazydev.integrations.blink",
-						score_offset = 100,
-					},
-				},
 			},
 			signature = {
 				enabled = true,

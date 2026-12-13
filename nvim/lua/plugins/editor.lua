@@ -1,10 +1,105 @@
 -- ================================================
--- Script: editor.lua
--- Description: Configures workspace navigation and editor utilities, including Snacks dashboard/explorer/pickers/terminal/bigfile, Which-Key popup, and GitSigns gutter integration.
+-- File: editor.lua
+-- Workspace tools: snacks.nvim (dashboard, explorer, pickers, terminal), which-key.nvim, and gitsigns.nvim.
 -- ================================================
 
+local function read_git_branch()
+	local git_entry = vim.fs.find(".git", { path = vim.fn.getcwd(), upward = true })[1]
+	if not git_entry then
+		return nil
+	end
+	local head_path = git_entry .. "/HEAD"
+	if vim.fn.filereadable(head_path) == 0 then
+		local f = io.open(git_entry, "r")
+		if f then
+			local first = f:read("*l") or ""
+			f:close()
+			local target = first:match("^gitdir:%s*(.+)$")
+			if target then
+				if not target:match("^/") then
+					target = vim.fn.fnamemodify(git_entry, ":h") .. "/" .. target
+				end
+				head_path = target .. "/HEAD"
+			end
+		end
+	end
+	local f = io.open(head_path, "r")
+	if not f then
+		return nil
+	end
+	local line = f:read("*l") or ""
+	f:close()
+	local branch = line:match("^ref:%s*refs/heads/(.+)$") or line:sub(1, 7)
+	return branch ~= "" and branch or nil
+end
+
+local function dashboard_logo_section()
+	-- 55x6 NEOVIM wordmark: vertical Catppuccin Mocha gradient on '█' faces + muted 3D shadow on box-drawing chars
+	local rows = {
+		"███╗   ██╗ ███████╗  ██████╗  ██╗   ██╗ ██╗ ███╗   ███╗",
+		"████╗  ██║ ██╔════╝ ██╔═══██╗ ██║   ██║ ██║ ████╗ ████║",
+		"██╔██╗ ██║ █████╗   ██║   ██║ ██║   ██║ ██║ ██╔████╔██║",
+		"██║╚██╗██║ ██╔══╝   ██║   ██║ ╚██╗ ██╔╝ ██║ ██║╚██╔╝██║",
+		"██║ ╚████║ ███████╗ ╚██████╔╝  ╚████╔╝  ██║ ██║ ╚═╝ ██║",
+		"╚═╝  ╚═══╝ ╚══════╝  ╚═════╝    ╚═══╝   ╚═╝ ╚═╝     ╚═╝",
+	}
+	local face_hls = {
+		"SnacksDashboardLogo1",
+		"SnacksDashboardLogo2",
+		"SnacksDashboardLogo3",
+		"SnacksDashboardLogo4",
+		"SnacksDashboardLogo5",
+		"SnacksDashboardShadow",
+	}
+
+	local text = {}
+	for r, line in ipairs(rows) do
+		local face_hl = face_hls[r]
+		local pos = 1
+		local len = #line
+		while pos <= len do
+			local b = line:byte(pos)
+			local char_len = (b >= 240 and 4) or (b >= 224 and 3) or (b >= 192 and 2) or 1
+			local ch = line:sub(pos, pos + char_len - 1)
+			local hl = ch == "█" and face_hl or (ch == " " and "SnacksDashboardNormal" or "SnacksDashboardShadow")
+			local prev = text[#text]
+			if prev and prev.hl == hl and not prev[1]:find("\n", 1, true) then
+				prev[1] = prev[1] .. ch
+			else
+				table.insert(text, { ch, hl = hl })
+			end
+			pos = pos + char_len
+		end
+		if r < #rows then
+			text[#text][1] = text[#text][1] .. "\n"
+		end
+	end
+
+	return { align = "center", text = text, padding = 1 }
+end
+
+local function dashboard_subtitle_section()
+	local v = vim.version()
+	local ver = string.format("%d.%d.%d", v.major, v.minor, v.patch)
+	local cwd = vim.fn.fnamemodify(vim.fn.getcwd(), ":t")
+	local branch = read_git_branch()
+
+	local text = {
+		{ "◆ ", hl = "SnacksDashboardIcon" },
+		{ ver, hl = "SnacksDashboardFooter" },
+		{ "  ·  ", hl = "SnacksDashboardDir" },
+		{ "󰉋 " .. cwd, hl = "SnacksDashboardDesc" },
+	}
+	if branch then
+		table.insert(text, { "  ·  ", hl = "SnacksDashboardDir" })
+		table.insert(text, { " " .. branch, hl = "SnacksDashboardKey" })
+	end
+
+	return { align = "center", text = text, padding = 2 }
+end
+
 return {
-	-- 1. Snacks Suite (Dashboard, Explorer, Pickers, Terminal, Bigfile)
+	-- 1. Snacks (dashboard, explorer, pickers, terminal, bigfile, notifier, scratch)
 	{
 		"folke/snacks.nvim",
 		priority = 1000,
@@ -12,44 +107,24 @@ return {
 		opts = {
 			dashboard = {
 				enabled = true,
+				width = 56,
 				preset = {
-					header = [[
-███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗
-████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║
-██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║
-██║╚██╗██║██╔══╝  ██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║
-██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║
-╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝
-----= (づ｡◕‿‿◕｡)づ =----
-                    ]],
 					keys = {
-						{
-							icon = " ",
-							key = "f",
-							desc = "Find File (Ctrl+P)",
-							action = ":lua Snacks.dashboard.pick('files')",
-						},
+						{ icon = " ", key = "f", desc = "Find File", action = ":lua Snacks.picker.files({ hidden = true })" },
+						{ icon = "󰙅 ", key = "e", desc = "Explorer", action = ":Lex" },
+						{ icon = " ", key = "g", desc = "Live Grep", action = ":lua Snacks.picker.grep()" },
 						{ icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
-						{
-							icon = " ",
-							key = "g",
-							desc = "Find Text (Grep)",
-							action = ":lua Snacks.dashboard.pick('grep')",
-						},
-						{
-							icon = " ",
-							key = "r",
-							desc = "Recent Files",
-							action = ":lua Snacks.dashboard.pick('recent')",
-						},
-						{
-							icon = " ",
-							key = "c",
-							desc = "Config",
-							action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})",
-						},
+						{ icon = " ", key = "c", desc = "Config", action = ":lua Snacks.picker.files({ cwd = vim.fn.stdpath('config') })" },
+						{ icon = "󰏖 ", key = "m", desc = "Mason", action = ":Mason" },
+						{ icon = "󰒲 ", key = "l", desc = "Lazy", action = ":Lazy" },
 						{ icon = " ", key = "q", desc = "Quit", action = ":qa" },
 					},
+				},
+				sections = {
+					dashboard_logo_section,
+					dashboard_subtitle_section,
+					{ section = "keys", gap = 0, padding = 1 },
+					{ section = "startup" },
 				},
 			},
 			bigfile = { enabled = true },
@@ -83,12 +158,11 @@ return {
 			scroll = { enabled = false }, -- Instant scrolling
 			terminal = { enabled = true },
 			words = { enabled = true },
-			zen = { enabled = true },
 			notifier = { enabled = true, timeout = 3000 },
 		},
 	},
 
-	-- 2. Which-Key (Compact Right-Corner Keybinding Popup Guide)
+	-- 2. Which-Key (keybinding popup)
 	{
 		"folke/which-key.nvim",
 		event = "VeryLazy",
@@ -110,15 +184,13 @@ return {
 				{ "<leader>c", group = "Code & LSP" },
 				{ "<leader>f", group = "Find & Symbols" },
 				{ "<leader>g", group = "Git & Diff" },
-				{ "<leader>s", group = "Search & Replace" },
-				{ "<leader>t", group = "Tmux & Runner" },
 				{ "<leader>u", group = "UI & Toggles" },
 				{ "<leader>x", group = "Diagnostics" },
 			},
 		},
 	},
 
-	-- 3. Git Signs (Gutter status indicators, line blame, hunk navigation)
+	-- 3. GitSigns (gutter diff markers, hunk actions, and line blame)
 	{
 		"lewis6991/gitsigns.nvim",
 		event = { "BufReadPost", "BufNewFile" },
@@ -174,98 +246,5 @@ return {
 				map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", { desc = "Select Git Hunk" })
 			end,
 		},
-	},
-
-	-- 4. Grug-Far (Workspace-wide Ripgrep Search & Replace with Live Preview)
-	{
-		"MagicDuck/grug-far.nvim",
-		cmd = "GrugFar",
-		keys = {
-			{
-				"<leader>sr",
-				function()
-					local grug = require("grug-far")
-					local ext = vim.bo.buftype == "" and vim.fn.expand("%:e") or ""
-					grug.open({
-						transient = true,
-						prefills = {
-							filesFilter = ext ~= "" and ("*." .. ext) or nil,
-						},
-					})
-				end,
-				mode = "n",
-				desc = "Search & Replace (Project)",
-			},
-			{
-				"<leader>sr",
-				function()
-					require("grug-far").with_visual_selection({ transient = true })
-				end,
-				mode = "x",
-				desc = "Search & Replace Selection",
-			},
-			{
-				"<leader>sR",
-				function()
-					require("grug-far").open({ transient = true })
-				end,
-				mode = "n",
-				desc = "Search & Replace (All Files)",
-			},
-		},
-		opts = {
-			headerMaxWidth = 80,
-		},
-	},
-
-	-- 5. Diffview (Full Multi-file Git Diff, 3-Way Merge Conflicts & File History)
-	{
-		"sindrets/diffview.nvim",
-		cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory" },
-		keys = {
-			{ "<leader>gv", "<cmd>DiffviewOpen<CR>", desc = "Diffview Open (Working Tree)" },
-			{ "<leader>gh", "<cmd>DiffviewFileHistory %<CR>", desc = "Diffview Current File History" },
-			{ "<leader>gH", "<cmd>DiffviewFileHistory<CR>", desc = "Diffview Repo History" },
-			{ "<leader>gq", "<cmd>DiffviewClose<CR>", desc = "Diffview Close" },
-		},
-		opts = {
-			enhanced_diff_hl = true,
-			view = {
-				merge_tool = {
-					layout = "diff3_mixed",
-				},
-			},
-		},
-	},
-
-	-- 6. Todo Comments (Highlight & Search TODO/FIXME/HACK/NOTE across Workspace)
-	{
-		"folke/todo-comments.nvim",
-		event = { "BufReadPost", "BufNewFile" },
-		dependencies = { "nvim-lua/plenary.nvim" },
-		keys = {
-			{
-				"]t",
-				function()
-					require("todo-comments").jump_next()
-				end,
-				desc = "Next Todo Comment",
-			},
-			{
-				"[t",
-				function()
-					require("todo-comments").jump_prev()
-				end,
-				desc = "Previous Todo Comment",
-			},
-			{
-				"<leader>ft",
-				function()
-					Snacks.picker.todo_comments()
-				end,
-				desc = "Search TODO / FIXME",
-			},
-		},
-		opts = {},
 	},
 }
