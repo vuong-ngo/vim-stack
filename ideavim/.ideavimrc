@@ -63,9 +63,6 @@ nmap <leader>ff <Action>(GotoFile)
 " Live Grep / Search Text in Project (<leader>fg)
 nmap <leader>fg <Action>(FindInPath)
 
-" Recent Files (<leader>fr)
-nmap <leader>fr <Action>(RecentFiles)
-
 " Switcher / Open Buffers (<leader>fb)
 nmap <leader>fb <Action>(Switcher)
 
