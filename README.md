@@ -1,163 +1,101 @@
-# <p align="center">⚡ Vim Stack</p>
+# Vim Stack
 
 <p align="center">
-  <img src="assets/banner.svg" alt="Vim Stack Banner" width="900" style="max-width: 100%; border-radius: 12px; box-shadow: 0 12px 24px rgba(0,0,0,0.4);" />
+  <img src="assets/banner.svg" alt="Vim Stack Banner" width="900" style="max-width: 100%; border-radius: 12px;" />
 </p>
 
-<p align="center">
-  <strong>Dual terminal text editor configurations sharing a unified muscle memory.</strong>
-</p>
+Editor configurations for **Vim** ([`vim/`](vim/)), **Neovim** ([`nvim/`](nvim/)), and **JetBrains IdeaVim** ([`ideavim/`](ideavim/)) with shared keybindings, Catppuccin Mocha highlights, and transparent terminal backgrounds (`bg=NONE`).
 
-![Neovim v0.10+](https://img.shields.io/badge/Neovim-v0.10+-green?logo=neovim)
-![Vim 8.2+](https://img.shields.io/badge/Vim-v8.2+-green?logo=vim)
-![Theme-Catppuccin_Mocha-purple](https://img.shields.io/badge/Theme-Catppuccin_Mocha-purple)
-![License-MIT-yellow](https://img.shields.io/badge/License-MIT-yellow)
+- **Vim (`vim/.vimrc`)**: Single-file Vimscript configuration without external plugins, intended for SSH sessions, containers, and minimal environments.
+- **Neovim (`nvim/`)**: Modular Lua configuration built on `lazy.nvim` (15 plugins) with `snacks.nvim`, `blink.cmp`, `nvim-treesitter`, `mason.nvim`, `nvim-lspconfig`, and `conform.nvim`.
+- **IdeaVim (`ideavim/.ideavimrc`)**: Equivalent mappings for JetBrains IDEs.
 
 ---
 
-**Vim Stack** is a curated collection of dual editor configurations designed to optimize terminal text editing. It consists of a zero-plugin **Minimal Vim** setup ([`vim/`](vim/)) and a lightweight, modernized **Neovim (`lazy.nvim`)** IDE ([`nvim/`](nvim/)). Both configurations are carefully synchronized so that identical keybindings trigger equivalent actions while keeping pure Vim motions vanilla.
+## Repository Structure
 
-This dual setup allows you to switch seamlessly between:
-
-1. **Remote Servers, SSH Sessions & Containers**: Using the lightweight, zero-plugin Vim config (`vim`) which boots instantly with pure stock Vimscript.
-2. **Local Machine & Heavy Development Work**: Using the modern Neovim IDE configuration (`nvim`) equipped with Rust-backed `blink.cmp` autocompletion, Mason LSPs, Treesitter syntax highlighting, `conform.nvim` formatters, and `snacks.nvim`.
-
----
-
-## 📂 Repository Structure
-
-The project is split into three specialized workspaces:
-
-- **[`vim/`](vim/)**: Classic, zero-plugin Vim setup.
-  - **[`.vimrc`](vim/.vimrc)**: Single-file, zero-plugin configuration using pure Vimscript (native commenting, absolute line numbers, transparent background & graphite tabline synced with Neovim, persistent undo auto-dir).
-  - **[`README.md`](vim/README.md)**: Feature list and installation details for minimal Vim.
-- **[`nvim/`](nvim/)**: Modern Neovim IDE setup (Domain-Driven architecture).
-  - **[`init.lua`](nvim/init.lua)**: Standardized entry point orchestrating startup.
-  - **[`lua/config/`](nvim/lua/config/)**: Core options, synchronized keymaps, and event autocmds.
-  - **[`lua/plugins/`](nvim/lua/plugins/)**: 4 clean domain modules (`ui`, `editor`, `coding`, `lsp`).
-  - **[`install-deps.sh`](nvim/install-deps.sh)**: Comprehensive bash script installing OS runtimes (`ripgrep`, `fd`, compilers, unzip, clipboard, node, python).
-  - **[`README.md`](nvim/README.md)**: Deep dive into the Neovim setup and keybindings.
-- **[`ideavim/`](ideavim/)**: JetBrains IDEs IdeaVim integration.
-  - **[`.ideavimrc`](ideavim/.ideavimrc)**: Production-ready configuration synchronized with Neovim & Vim keybindings for IntelliJ IDEA, Rider, DataGrip, PyCharm, WebStorm, and CLion.
-  - **[`README.md`](ideavim/README.md)**: JetBrains action mappings and installation guide.
-- **[`assets/`](assets/)**: Stores design assets, including the custom banner SVG.
+```text
+vim-stack/
+├── vim/
+│   ├── .vimrc              # Standalone Vim 8.2+ configuration
+│   └── README.md           # Vim reference and setup
+├── nvim/
+│   ├── init.lua            # Entry point
+│   ├── install-deps.sh     # OS dependency installer
+│   ├── lua/config/         # options, lazy, autocmds, keymaps, tmux, tabline, statusline
+│   ├── lua/plugins/        # ui, editor, coding, lsp
+│   └── README.md           # Neovim reference and setup
+├── ideavim/
+│   ├── .ideavimrc          # JetBrains IdeaVim configuration
+│   └── README.md           # IdeaVim action mappings
+├── assets/                 # Banner and architecture SVGs
+└── CONTRIBUTING.md         # Sync contract and testing steps
+```
 
 ---
 
-## 🔄 Synchronized Keyboard & Behavior Parity
+## Keybinding Parity
 
-The leader key is set to **`Space`** across all editors (Minimal Vim, Neovim, and JetBrains IdeaVim). `H` / `L` cycle open buffers across all three configs, while other core Vim motions (`j`, `k`, `<`, `>`, `s`, `S`, `gi`) stay untouched.
+`<leader>` is `<Space>` across all three configurations. Core Vim motions (`j`, `k`, `<`, `>`, `s`, `S`, `f`, `t`, `gi`) remain unchanged; `H` and `L` cycle buffers/tabs.
 
-| Key combination               |     Mode      | Minimal Vim (`vim`)               | Neovim (`nvim`)                  | IdeaVim (`ideavim`)          | Behavior Description                             |
-| :---------------------------- | :-----------: | :-------------------------------- | :------------------------------- | :--------------------------- | :----------------------------------------------- |
-| **`H` / `L`**                 |    Normal     | `SmartBufferPrev/Next()`          | `:bprevious` / `:bnext`          | `PreviousTab` / `NextTab`    | Switches to Previous / Next Buffer               |
-| **`<leader>1..9`**            |    Normal     | `SmartBufferGoto(1..9)`           | `tabline.goto_index(1..9)`       | _Not bound_                  | Jumps directly to numbered buffer on Tabline     |
-| **`<C-w>h/j/k/l`**            |    Normal     | Native split + Tmux edge bridge   | Native split + Tmux edge bridge  | Native split nav             | Seamless navigation across splits & Tmux panes   |
-| **`<leader>e` / `:Lex`**      | Normal/Cmd    | Built-in Netrw (`:Lex` / `:Lexplore`) | `<leader>e` / `:Lex` (`Snacks.explorer`) | _Project tool window_        | Toggles sidebar file explorer                    |
-| **`Ctrl + P` / `<leader>ff`** |    Normal     | _Via `:find`_                     | `Snacks.picker.files()`          | `GotoFile`                   | Opens fuzzy file finder                          |
-| **`<leader>fb`**              |    Normal     | _Via `:ls` + `:b`_                | `Snacks.picker.buffers()`        | `Switcher`                   | Browse & switch open buffers                     |
-| **`<leader>fg`**              |    Normal     | _Via `:grep` (`rg`)_              | `Snacks.picker.grep()`           | `FindInPath`                 | Searches text in project (Live Grep)             |
-| **`<leader>fr`**              |    Normal     | _Via `:browse oldfiles`_          | `Snacks.picker.recent()`         | `RecentFiles`                | Browse recent files                              |
-| **`<leader>sr`**              |    Normal     | _Via `:%s`_                       | `grug-far.nvim`                  | `ReplaceInPath`              | Global workspace search & replace                |
-| **`gcc` / `gc`**              | Normal/Visual | Native `ToggleCommentNative()`    | Native `gc` / `gcc` (Treesitter) | `set commentary`             | Toggles comments with language syntax            |
-| **`<leader>cf`**              |    Normal     | `FormatDocumentNative()` (`gg=G`) | `conform.format()`               | `ReformatCode`               | Format current document                          |
-| **`<leader>ca`**              |    Normal     | _Not bound_                       | `vim.lsp.buf.code_action()`      | `ShowIntentionActions`       | Show code actions / intentions                   |
-| **`<leader>cr`** *(Nvim)* / **`<leader>rn`** *(IdeaVim)* | Normal | _Not bound_ | `vim.lsp.buf.rename()` | `RenameElement` | Rename symbol across workspace |
-| **`gd`**                      |    Normal     | _Via tags (`:tag`)_               | `vim.lsp.buf.definition()`       | `GotoDeclaration`            | Jump to definition / declaration                 |
-| **`gr`**                      |    Normal     | _Via search_                      | `Snacks.picker.lsp_references()` | `FindUsages`                 | Find references / usages                         |
-| **`gI`**                      |    Normal     | _Not bound_                       | `vim.lsp.buf.implementation()`   | `GotoImplementation`         | Jump to implementation                           |
-| **`K`**                       |    Normal     | Keywordprg (`:help`)              | `vim.lsp.buf.hover()`            | `QuickJavaDoc`               | Quick documentation hover                        |
-| **`[d` / `]d`**               |    Normal     | _Not bound_                       | Native `vim.diagnostic.jump()`   | `GotoPrevious/NextError`     | Jump to previous / next diagnostic               |
-| **`<leader>uh`**              |    Normal     | _Not bound_                       | `vim.lsp.inlay_hint` toggle      | _Not bound_                  | Toggle LSP inlay hints (types & parameter names) |
-| **`Esc`**                     |    Normal     | `:nohlsearch`                     | `:nohlsearch`                    | `:nohlsearch`                | Clears search highlights                         |
+| Shortcut                    |      Mode       | Vim                               | Neovim                                   | IdeaVim                   | Action                                   |
+| :-------------------------- | :-------------: | :-------------------------------- | :--------------------------------------- | :------------------------ | :--------------------------------------- |
+| `H` / `L`                   |     Normal      | `SmartBufferPrev/Next()`          | `:bprevious` / `:bnext`                  | `PreviousTab` / `NextTab` | Previous / next buffer or tab            |
+| `<leader>1..9`              |     Normal      | `SmartBufferGoto(1..9)`           | `tabline.goto_index(1..9)`               | —                         | Jump to buffer index on tabline          |
+| `<C-w>h/j/k/l`              |     Normal      | Split + Tmux edge bridge          | Split + Tmux edge bridge                 | Split nav                 | Navigate splits and Tmux panes           |
+| `<leader>e` / `:Lex`        |  Normal / Cmd   | `:Lex` / `:Lexplore` (Netrw)      | `<leader>e` / `:Lex` (`Snacks.explorer`) | Project window            | Toggle file explorer                     |
+| `<C-p>` / `<leader>ff`      |     Normal      | `:find`                           | `Snacks.picker.files()`                  | `GotoFile`                | Find files                               |
+| `<leader>fb`                |     Normal      | `:ls` / `:b`                      | `Snacks.picker.buffers()`                | `Switcher`                | Open buffers                             |
+| `<leader>fg`                |     Normal      | `:grep` (`rg`)                    | `Snacks.picker.grep()`                   | `FindInPath`              | Search text in workspace                 |
+| `gcc` / `gc`                | Normal / Visual | `ToggleCommentNative()`           | Built-in `gcc` / `gc`                    | `set commentary`          | Toggle comments                          |
+| `<leader>cf`                |     Normal      | `FormatDocumentNative()` (`gg=G`) | `conform.format()`                       | `ReformatCode`            | Format document                          |
+| `<leader>ca`                |     Normal      | —                                 | `vim.lsp.buf.code_action()`              | `ShowIntentionActions`    | Code actions                             |
+| `<leader>cr` / `<leader>rn` |     Normal      | —                                 | `vim.lsp.buf.rename()` (`cr`)            | `RenameElement` (`rn`)    | Rename symbol                            |
+| `gd` / `gr` / `gI`          |     Normal      | `:tag` / search                   | `Snacks.picker.lsp_*`                    | Goto / FindUsages         | Definition / references / implementation |
+| `K`                         |     Normal      | `keywordprg`                      | `vim.lsp.buf.hover()`                    | `QuickJavaDoc`            | Hover documentation                      |
+| `[d` / `]d`                 |     Normal      | —                                 | Built-in `vim.diagnostic.jump()`         | `GotoPrevious/NextError`  | Previous / next diagnostic               |
+| `<Esc>`                     |     Normal      | `:nohlsearch`                     | `:nohlsearch`                            | `:nohlsearch`             | Clear search highlight                   |
 
 ---
 
-## ⚙️ Shared Sensible Defaults
+## Shared Defaults
 
-In addition to keymaps, both configurations establish consistent behaviors:
-
-- **Absolute Line Numbers**: Native 1-to-1 line numbers enabled (`number=true`, `relativenumber=false`) matching VS Code and system editors.
-- **System Clipboard Integration**: Copy, cut, and paste actions automatically synchronize with system clipboard (`clipboard=unnamedplus`) with Wayland `wl-clipboard` support.
-- **Smart Tab Indentation**: Sensible indentation width, expanding tabs to spaces, with auto/smart alignment.
-- **Case-Sensitive Searching**: Searches are case-insensitive by default (`ignorecase`) but switch to case-sensitive if uppercase letters are included (`smartcase`).
-- **100% Terminal Transparency**: Inherits background and opacity directly from your terminal emulator across all terminal apps (Foot, Kitty, Alacritty, WezTerm, etc.).
-- **Translucent Gray CursorLine**: Subtle active line highlighting using a soft gray wash (`#222222` / `ctermbg=235`) that blends gently into dark terminal themes without harsh solid blocks.
-- **Zero-Plugin Native Buffer Tabline**: 100% transparent top buffer bar (`bg = NONE`) in both Minimal Vim (`BufferTabLine()`) and Neovim (`lua/config/tabline.lua` with vibrant Catppuccin Mocha highlights, devicons, per-buffer LSP error/warn badges, and mouse left/middle click).
-- **Zero Distraction**: Spell checking is disabled globally across all buffers.
+- **Line numbers:** Absolute (`number`, `norelativenumber`).
+- **Clipboard:** Synced locally (`unnamedplus`), disabled over `$SSH_CONNECTION`.
+- **Indentation:** 4 spaces (`expandtab`, `tabstop=4`, `shiftwidth=4`, `shiftround`), `.editorconfig` enabled in Neovim.
+- **Search:** `ignorecase`, `smartcase`, `incsearch`, `hlsearch`.
+- **UI:** Transparent background (`bg=NONE`), Catppuccin Mocha palette, `CursorLine` `#1e2030`, transparent statusline and buffer tabline (`◆` mode indicator, `●` modified marker, `Ln X, Col Y` position).
+- **Files:** `noswapfile`, `nobackup`, `undofile`, `autoread`, `confirm`, `nospell`.
 
 ---
 
-## 📥 Installation & Deployment
+## Installation
 
-### 1. Minimal Vim Configuration
-
-To install the minimal zero-plugin configuration:
+### Vim
 
 ```bash
 cp vim/.vimrc ~/.vimrc
 ```
 
-Launch Vim (`vim`), and it will run instantly with zero third-party plugin dependencies.
-
-### 2. Neovim Configuration
-
-To install the Neovim IDE configuration:
-
-1. **Backup existing config (if any)**:
-
-   ```bash
-   mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null || true
-   ```
-
-2. **Symlink or Clone repository**:
-
-   ```bash
-   git clone https://github.com/vuong-ngo/vim-stack.git /tmp/vim-stack
-   cp -r /tmp/vim-stack/nvim ~/.config/nvim
-   ```
-
-   _Alternatively, if managing dotfiles locally:_
-
-   ```bash
-   ln -s "$(pwd)/nvim" ~/.config/nvim
-   ```
-
-3. **Install System Dependencies**:
-   Install external tools (`ripgrep`, `fd`, compilers, unzip, clipboard, node, python) using the provided script:
-
-   ```bash
-   cd ~/.config/nvim
-   chmod +x install-deps.sh
-   ./install-deps.sh
-   ```
-
-4. **Launch Neovim**:
-   ```bash
-   nvim
-   ```
-   On first launch, Neovim will automatically bootstrap `lazy.nvim` and initialize `blink.cmp`, LSPs, formatters, and Treesitter parsers.
-
-### 3. JetBrains IdeaVim Configuration
-
-To install the synchronized IdeaVim configuration for JetBrains IDEs:
+### Neovim
 
 ```bash
-ln -sf "$(pwd)/ideavim/.ideavimrc" ~/.ideavimrc
+mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null || true
+cp -r nvim ~/.config/nvim
+cd ~/.config/nvim && chmod +x install-deps.sh && ./install-deps.sh
+nvim
 ```
 
-Or directly copy:
+### IdeaVim
 
 ```bash
 cp ideavim/.ideavimrc ~/.ideavimrc
 ```
 
-Reload config inside IntelliJ, Rider, DataGrip, or PyCharm with `:source ~/.ideavimrc` or restart the IDE.
-
 ---
 
-## 🛠️ System Requirements
+## Requirements
 
-- **Vim**: Requires Vim version `8.2+` compiled with `+termguicolors` and `+clipboard`.
-- **Neovim**: Requires Neovim `v0.10+` for modern picker support and Treesitter parsers.
-- **Font**: A [Nerd Font](https://www.nerdfonts.com/) (e.g. JetBrainsMono Nerd Font) is recommended for icons.
+- **Vim:** 8.2+ with `+termguicolors` and `+clipboard`.
+- **Neovim:** 0.11+ (tested on 0.13.0) with `git`, `ripgrep`, `fd`, `curl`, `unzip`, `tree-sitter-cli`, and a clipboard utility (`wl-clipboard` or `xclip`).
+- **Font:** Nerd Font (e.g., JetBrainsMono Nerd Font) for statusline/tabline/picker glyphs.

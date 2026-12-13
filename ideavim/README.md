@@ -1,66 +1,53 @@
-# IdeaVim Configuration (JetBrains IDEs)
+# IdeaVim Configuration
 
-A production-ready `.ideavimrc` configuration file designed to bring the exact muscle memory, synchronized keybindings, and smooth workflow of **Vim Stack** to the JetBrains IDE family (IntelliJ IDEA, WebStorm, PyCharm, Rider, DataGrip, GoLand, CLion, Android Studio).
+`.ideavimrc` for JetBrains IDEs (IntelliJ IDEA, WebStorm, PyCharm, Rider, DataGrip, GoLand, CLion, Android Studio) with keybindings aligned to the Vim and Neovim configs in this repository.
 
 ---
 
-## 🚀 Quick Installation
+## Installation
 
-Copy or symlink `.ideavimrc` to your home directory:
-
-### Symlink (Recommended)
 ```bash
 ln -sf "$(pwd)/.ideavimrc" ~/.ideavimrc
-```
-
-### Direct Copy
-```bash
+# or
 cp .ideavimrc ~/.ideavimrc
 ```
 
-Then in your JetBrains IDE:
-1. Ensure the **IdeaVim** plugin is installed and enabled (Settings -> Plugins -> IdeaVim).
-2. Reload IdeaVim config via `:source ~/.ideavimrc` or simply restart the IDE.
+Enable the **IdeaVim** plugin in JetBrains settings, then run `:source ~/.ideavimrc` or restart the IDE.
 
 ---
 
-## ⌨️ Leader Key
+## Keybindings
 
-The **Space** bar is configured as the leader key (`let mapleader = " "`).
-Any shortcut formatted as `<leader>x` means: press `Space`, then `x`.
-
----
-
-## 📋 Synchronized Keybindings Reference
-
-Pure Vim motions (`j`, `k`, `<`, `>`, `gi`) retain their vanilla behavior, while `H` / `L` switch tabs to stay synchronized with Vim and Neovim.
+`<leader>` is `<Space>`. Core Vim motions (`j`, `k`, `<`, `>`, `gi`) are unchanged.
 
 ### Search & Navigation
-| Shortcut | Mode | Action | JetBrains Action ID |
-| :--- | :---: | :--- | :--- |
-| `H` / `L` | Normal | Switch to previous / next editor tab | `PreviousTab` / `NextTab` |
-| `Ctrl + P` / `<leader>ff` | Normal | Find files across project | `GotoFile` |
-| `<leader>fg` | Normal | Live Grep / Find in path | `FindInPath` |
-| `<leader>fr` | Normal | Recent files popup | `RecentFiles` |
-| `<leader>fb` | Normal | Switcher / open tabs | `Switcher` |
-| `<leader>sr` | Normal | Replace in project | `ReplaceInPath` |
-| `<Esc>` | Normal | Clear search highlight | `:nohlsearch` |
 
-### Splits & Window Management
-| Shortcut | Mode | Action | JetBrains Action ID |
-| :--- | :---: | :--- | :--- |
-| `Ctrl + w w` | Normal | Cycle between windows / explorer | `<C-w>w` |
-| `Ctrl + Arrows` | Normal | Resize active split window | `ResizeToolWindow*` |
+| Shortcut               |  Mode  | Action                     | JetBrains Action ID       |
+| :--------------------- | :----: | :------------------------- | :------------------------ |
+| `H` / `L`              | Normal | Previous / next editor tab | `PreviousTab` / `NextTab` |
+| `<C-p>` / `<leader>ff` | Normal | Find files                 | `GotoFile`                |
+| `<leader>fg`           | Normal | Find in path               | `FindInPath`              |
+| `<leader>fb`           | Normal | Open tabs switcher         | `Switcher`                |
+| `<leader>sr`           | Normal | Replace in path            | `ReplaceInPath`           |
+| `<Esc>`                | Normal | Clear search highlight     | `:nohlsearch`             |
+
+### Splits
+
+| Shortcut    |  Mode  | Action              | JetBrains Action ID |
+| :---------- | :----: | :------------------ | :------------------ |
+| `<C-w>w`    | Normal | Cycle windows       | `<C-w>w`            |
+| `<C-Arrow>` | Normal | Resize active split | `ResizeToolWindow*` |
 
 ### Code Actions, Formatting & Navigation
-| Shortcut | Mode | Action | JetBrains Action ID |
-| :--- | :---: | :--- | :--- |
-| `<leader>ca` | Normal | Show Intentions / Quick Fixes | `ShowIntentionActions` |
-| `<leader>rn` | Normal | Rename symbol across project | `RenameElement` |
-| `<leader>cf` | Normal | Reformat code | `ReformatCode` |
-| `gcc` / `gc` | Normal / Visual | Toggle comment line / block | `set commentary` |
-| `gd` | Normal | Go to Declaration / Definition | `GotoDeclaration` |
-| `gr` | Normal | Find Usages / References | `FindUsages` |
-| `gI` | Normal | Go to Implementation | `GotoImplementation` |
-| `K` | Normal | Quick Documentation preview | `QuickJavaDoc` |
-| `[d` / `]d` | Normal | Previous / Next inspection error | `GotoPreviousError` / `GotoNextError` |
+
+| Shortcut     |      Mode       | Action                | JetBrains Action ID                   |
+| :----------- | :-------------: | :-------------------- | :------------------------------------ |
+| `<leader>ca` |     Normal      | Show intentions       | `ShowIntentionActions`                |
+| `<leader>rn` |     Normal      | Rename symbol         | `RenameElement`                       |
+| `<leader>cf` |     Normal      | Reformat code         | `ReformatCode`                        |
+| `gcc` / `gc` | Normal / Visual | Toggle comment        | `set commentary`                      |
+| `gd`         |     Normal      | Go to declaration     | `GotoDeclaration`                     |
+| `gr`         |     Normal      | Find usages           | `FindUsages`                          |
+| `gI`         |     Normal      | Go to implementation  | `GotoImplementation`                  |
+| `K`          |     Normal      | Quick documentation   | `QuickJavaDoc`                        |
+| `[d` / `]d`  |     Normal      | Previous / next error | `GotoPreviousError` / `GotoNextError` |
