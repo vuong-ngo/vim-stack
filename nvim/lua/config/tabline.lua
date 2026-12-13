@@ -1,6 +1,6 @@
 -- ================================================
--- Script: tabline.lua
--- Description: Zero-plugin minimal Graphite native buffer tabline (transparent, typographic, mouse click + <leader>1..9 jump).
+-- File: tabline.lua
+-- Native buffer tabline: workspace root, numbered buffers, devicons, diagnostics, click handlers, and <leader>1..9 jump.
 -- ================================================
 
 local M = {}
@@ -20,22 +20,85 @@ local EXCLUDED_FT = {
 	netrw = true,
 }
 
+local FALLBACK_PALETTE = {
+	surface1 = "#45475a",
+	surface2 = "#585b70",
+	overlay0 = "#6c7086",
+	subtext0 = "#a6adc8",
+	text = "#cdd6f4",
+	blue = "#89b4fa",
+	yellow = "#f9e2af",
+	peach = "#fab387",
+	red = "#f38ba8",
+	mauve = "#cba6f7",
+}
+
+local function get_palette()
+	local ok, palettes = pcall(require, "catppuccin.palettes")
+	if ok and palettes then
+		local p = palettes.get_palette("mocha")
+		if p then
+			return p
+		end
+	end
+	return FALLBACK_PALETTE
+end
+
+local icon_hl_cache = {}
+local devicons_mod = false
+
+local function get_devicons()
+	if devicons_mod == false then
+		local ok, mod = pcall(require, "nvim-web-devicons")
+		devicons_mod = ok and mod or nil
+	end
+	return devicons_mod
+end
+
+local function get_active_icon_hl(color)
+	if not color or color == "" then
+		return "TabLineIdxSel"
+	end
+	local key = color:gsub("#", "")
+	if not icon_hl_cache[key] then
+		local group = "TabLineIconSel_" .. key
+		vim.api.nvim_set_hl(0, group, { bg = "NONE", fg = color })
+		icon_hl_cache[key] = group
+	end
+	return icon_hl_cache[key]
+end
+
 local function apply_highlights()
 	local hl = vim.api.nvim_set_hl
-	-- Catppuccin Mocha (100% transparent bg=NONE, sleek underline active tab)
+	local p = get_palette()
+	icon_hl_cache = {}
+
+	-- Base tabline groups (bg = NONE inherits terminal background)
 	hl(0, "TabLineFill", { bg = "NONE" })
-	hl(0, "TabLine", { bg = "NONE", fg = "#6c7086" })
-	hl(0, "TabLineSel", { bg = "NONE", fg = "#cdd6f4", bold = true, underline = true })
-	hl(0, "TabLineIdxSel", { bg = "NONE", fg = "#89b4fa", bold = true, underline = true })
-	hl(0, "TabLineIdx", { bg = "NONE", fg = "#585b70" })
-	hl(0, "TabLineMod", { bg = "NONE", fg = "#fab387", bold = true })
-	hl(0, "TabLineModSel", { bg = "NONE", fg = "#f9e2af", bold = true, underline = true })
-	hl(0, "TabLineErr", { bg = "NONE", fg = "#f38ba8", bold = true })
-	hl(0, "TabLineErrSel", { bg = "NONE", fg = "#f38ba8", bold = true, underline = true })
-	hl(0, "TabLineWarn", { bg = "NONE", fg = "#f9e2af" })
-	hl(0, "TabLineWarnSel", { bg = "NONE", fg = "#f9e2af", bold = true, underline = true })
-	hl(0, "TabLineTab", { bg = "NONE", fg = "#cba6f7", bold = true })
-	hl(0, "TabLineTrunc", { bg = "NONE", fg = "#89b4fa" })
+	hl(0, "TabLineDiv", { bg = "NONE", fg = p.overlay0 })
+	hl(0, "TabLineProject", { bg = "NONE", fg = p.blue, bold = true })
+	hl(0, "TabLineProjectName", { bg = "NONE", fg = p.subtext0, bold = true })
+	hl(0, "TabLineTrunc", { bg = "NONE", fg = p.blue, bold = true })
+	hl(0, "TabLineTab", { bg = "NONE", fg = p.mauve, bold = true })
+	hl(0, "TabLineCount", { bg = "NONE", fg = p.subtext0 })
+	hl(0, "TabLineModCount", { bg = "NONE", fg = p.yellow, bold = true })
+
+	-- Active buffer
+	hl(0, "TabLineIdxSel", { bg = "NONE", fg = p.blue, bold = true })
+	hl(0, "TabLineSel", { bg = "NONE", fg = p.text, bold = true })
+	hl(0, "TabLineModSel", { bg = "NONE", fg = p.yellow, bold = true })
+	hl(0, "TabLineRoSel", { bg = "NONE", fg = p.red })
+	hl(0, "TabLineErrSel", { bg = "NONE", fg = p.red, bold = true })
+	hl(0, "TabLineWarnSel", { bg = "NONE", fg = p.yellow })
+
+	-- Inactive buffer
+	hl(0, "TabLineIdx", { bg = "NONE", fg = p.surface2 })
+	hl(0, "TabLineIcon", { bg = "NONE", fg = p.overlay0 })
+	hl(0, "TabLine", { bg = "NONE", fg = p.overlay0 })
+	hl(0, "TabLineMod", { bg = "NONE", fg = p.peach })
+	hl(0, "TabLineRo", { bg = "NONE", fg = p.red })
+	hl(0, "TabLineErr", { bg = "NONE", fg = p.red })
+	hl(0, "TabLineWarn", { bg = "NONE", fg = p.yellow })
 end
 
 local function get_valid_buffers()
@@ -81,9 +144,26 @@ local function get_display_names(bufs)
 end
 
 local function get_diag_counts(bufnr)
-	local errs = #vim.diagnostic.get(bufnr, { severity = vim.diagnostic.severity.ERROR })
-	local warns = #vim.diagnostic.get(bufnr, { severity = vim.diagnostic.severity.WARN })
-	return errs, warns
+	local counts = vim.diagnostic.count(bufnr)
+	return counts[vim.diagnostic.severity.ERROR] or 0, counts[vim.diagnostic.severity.WARN] or 0
+end
+
+local function get_file_icon(bufnr)
+	local devicons = get_devicons()
+	if not devicons then
+		return nil, nil
+	end
+	local path = vim.api.nvim_buf_get_name(bufnr)
+	if path == "" then
+		return nil, nil
+	end
+	local fname = vim.fn.fnamemodify(path, ":t")
+	local ext = vim.fn.fnamemodify(path, ":e")
+	local icon, color = devicons.get_icon_color(fname, ext, { default = true })
+	if not icon or icon == "" then
+		return nil, nil
+	end
+	return icon, color
 end
 
 -- Mouse click handler: Left click switches buffer, Middle click closes buffer
@@ -113,6 +193,9 @@ function M.render()
 
 	local items = {}
 	local cur_pos = 1
+	local mod_count = 0
+	local total_errs = 0
+	local total_warns = 0
 
 	for idx, b in ipairs(bufs) do
 		local is_cur = (b == cur)
@@ -122,57 +205,124 @@ function M.render()
 
 		local raw_name = names[b]
 		local safe_name = escape_stl(raw_name)
+		local icon, icon_color = get_file_icon(b)
 		local is_mod = vim.bo[b].modified
+		local is_ro = vim.bo[b].readonly or not vim.bo[b].modifiable
 		local errs, warns = get_diag_counts(b)
 
+		if is_mod then
+			mod_count = mod_count + 1
+		end
+		total_errs = total_errs + errs
+		total_warns = total_warns + warns
+
 		local parts = { "%" .. b .. "@v:lua.NativeTablineClick@" }
-		local width = 0
+		local plain = {}
 
 		if is_cur then
 			table.insert(parts, "%#TabLineIdxSel#" .. idx .. " ")
+			table.insert(plain, idx .. " ")
+			if icon then
+				local ihl = get_active_icon_hl(icon_color)
+				table.insert(parts, "%#" .. ihl .. "#" .. icon .. " ")
+				table.insert(plain, icon .. " ")
+			end
+			table.insert(parts, "%#TabLineSel#" .. safe_name)
+			table.insert(plain, raw_name)
 		else
 			table.insert(parts, "%#TabLineIdx#" .. idx .. " ")
+			table.insert(plain, idx .. " ")
+			if icon then
+				table.insert(parts, "%#TabLineIcon#" .. icon .. " ")
+				table.insert(plain, icon .. " ")
+			end
+			table.insert(parts, "%#TabLine#" .. safe_name)
+			table.insert(plain, raw_name)
 		end
-		width = width + 1 + #tostring(idx)
-
-		local text_hl = is_cur and "%#TabLineSel#" or "%#TabLine#"
-		table.insert(parts, text_hl .. safe_name)
-		width = width + vim.fn.strdisplaywidth(raw_name)
 
 		if is_mod then
-			local mod_hl = is_cur and "%#TabLineModSel#" or "%#TabLineMod#"
-			table.insert(parts, mod_hl .. " o")
-			width = width + 2
+			local hl = is_cur and "%#TabLineModSel#" or "%#TabLineMod#"
+			table.insert(parts, hl .. " ●")
+			table.insert(plain, " ●")
+		end
+
+		if is_ro then
+			local hl = is_cur and "%#TabLineRoSel#" or "%#TabLineRo#"
+			table.insert(parts, hl .. " 󰌾")
+			table.insert(plain, " 󰌾")
 		end
 
 		if errs > 0 then
-			local err_hl = is_cur and "%#TabLineErrSel#" or "%#TabLineErr#"
-			table.insert(parts, err_hl .. " E" .. errs)
-			width = width + 2 + #tostring(errs)
-		elseif warns > 0 then
-			local warn_hl = is_cur and "%#TabLineWarnSel#" or "%#TabLineWarn#"
-			table.insert(parts, warn_hl .. " W" .. warns)
-			width = width + 2 + #tostring(warns)
+			local hl = is_cur and "%#TabLineErrSel#" or "%#TabLineErr#"
+			table.insert(parts, hl .. "  " .. errs)
+			table.insert(plain, "  " .. errs)
+		end
+		if warns > 0 then
+			local hl = is_cur and "%#TabLineWarnSel#" or "%#TabLineWarn#"
+			table.insert(parts, hl .. "  " .. warns)
+			table.insert(plain, "  " .. warns)
 		end
 
 		table.insert(parts, "%#TabLineFill#   %X")
-		width = width + 3
+		table.insert(plain, "   ")
 
+		local width = vim.fn.strdisplaywidth(table.concat(plain))
 		table.insert(items, { text = table.concat(parts), width = width })
 	end
 
-	-- Right-side real Vim tab indicator (only when >1 tabpage open)
-	local tab_count = vim.fn.tabpagenr("$")
-	local right = ""
-	local right_width = 0
-	if tab_count > 1 then
-		local label = "tab " .. vim.fn.tabpagenr() .. "/" .. tab_count .. " "
-		right = "%#TabLineTab#" .. label
-		right_width = #label
+	-- Left-side workspace root (on windows >= 90 cols)
+	local left_prefix = "%#TabLineFill# "
+	local left_width = 1
+	if vim.o.columns >= 90 then
+		local cwd_name = vim.fn.fnamemodify(vim.fn.getcwd(), ":t")
+		if cwd_name ~= "" then
+			local p_plain = " 󰉋 " .. cwd_name .. "  ·  "
+			left_prefix = "%#TabLineFill# %#TabLineProject#󰉋 %#TabLineProjectName#"
+				.. escape_stl(cwd_name)
+				.. "  %#TabLineDiv#·  %#TabLineFill#"
+			left_width = vim.fn.strdisplaywidth(p_plain)
+		end
 	end
 
-	-- Fit visible window around active buffer so it never gets cut off
-	local max_width = math.max(20, vim.o.columns - right_width - 4)
+	-- Right-side summary: unsaved count · workspace diagnostics · tabpages · buffer counter
+	local div = " %#TabLineDiv#· "
+	local right_parts = {}
+	local right_plain_parts = {}
+
+	if mod_count > 0 and #bufs > 1 then
+		table.insert(right_parts, "%#TabLineModCount#● " .. mod_count)
+		table.insert(right_plain_parts, "● " .. mod_count)
+	end
+
+	if #bufs > 1 and (total_errs > 0 or total_warns > 0) then
+		local d_parts, d_plain = {}, {}
+		if total_errs > 0 then
+			table.insert(d_parts, "%#TabLineErrSel# " .. total_errs)
+			table.insert(d_plain, " " .. total_errs)
+		end
+		if total_warns > 0 then
+			table.insert(d_parts, "%#TabLineWarnSel# " .. total_warns)
+			table.insert(d_plain, " " .. total_warns)
+		end
+		table.insert(right_parts, table.concat(d_parts, " "))
+		table.insert(right_plain_parts, table.concat(d_plain, " "))
+	end
+
+	local tab_count = vim.fn.tabpagenr("$")
+	if tab_count > 1 then
+		local t_label = "󰓩 " .. vim.fn.tabpagenr() .. "/" .. tab_count
+		table.insert(right_parts, "%#TabLineTab#" .. t_label)
+		table.insert(right_plain_parts, t_label)
+	end
+
+	local b_label = cur_pos .. "/" .. #bufs
+	table.insert(right_parts, "%#TabLineCount#" .. b_label)
+	table.insert(right_plain_parts, b_label)
+
+	local right = table.concat(right_parts, div) .. " "
+	local right_width = vim.fn.strdisplaywidth(table.concat(right_plain_parts, " · ") .. " ")
+
+	local max_width = math.max(20, vim.o.columns - left_width - right_width - 4)
 	local start_i, end_i = cur_pos, cur_pos
 	local total_w = items[cur_pos].width
 
@@ -193,7 +343,7 @@ function M.render()
 		end
 	end
 
-	local out = { " " }
+	local out = { left_prefix }
 	if start_i > 1 then
 		table.insert(out, "%#TabLineTrunc#‹ ")
 	end
@@ -208,32 +358,29 @@ function M.render()
 	return table.concat(out)
 end
 
-function _G.NativeTabline()
-	return M.render()
-end
-
+-- Jump directly to buffer by 1-based visual index (<leader>1..9)
 function M.goto_index(idx)
 	local bufs = get_valid_buffers()
-	local target = bufs[idx]
-	if target and vim.api.nvim_buf_is_valid(target) then
-		vim.api.nvim_set_current_buf(target)
+	if bufs[idx] then
+		vim.api.nvim_set_current_buf(bufs[idx])
 	end
 end
 
 function M.setup()
 	apply_highlights()
+
 	vim.opt.showtabline = 2
 	vim.opt.tabline = "%!v:lua.NativeTabline()"
 
-	local group = vim.api.nvim_create_augroup("NativeBufferTabline", { clear = true })
+	_G.NativeTabline = M.render
 
-	-- Re-apply vibrant highlights whenever colorscheme reloads
+	local group = vim.api.nvim_create_augroup("NativeTabline", { clear = true })
+
 	vim.api.nvim_create_autocmd("ColorScheme", {
 		group = group,
 		callback = apply_highlights,
 	})
 
-	-- Hide tabline cleanly on Snacks Dashboard; show it on normal buffers
 	vim.api.nvim_create_autocmd({ "BufEnter", "FileType" }, {
 		group = group,
 		callback = function()
@@ -245,8 +392,7 @@ function M.setup()
 		end,
 	})
 
-	-- Refresh tabline when diagnostics change so error/warn counts stay live
-	vim.api.nvim_create_autocmd("DiagnosticChanged", {
+	vim.api.nvim_create_autocmd({ "DiagnosticChanged", "DirChanged" }, {
 		group = group,
 		callback = function()
 			vim.cmd.redrawtabline()
