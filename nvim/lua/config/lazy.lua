@@ -1,11 +1,10 @@
 -- ================================================
--- Script: lazy.lua
--- Description: This file contains the configuration for lazy.nvim, a plugin manager for Neovim
+-- File: lazy.lua
+-- Bootstraps lazy.nvim and imports plugin specs from lua/plugins/.
 -- ================================================
 
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim" -- Adjust the path as needed
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 
--- Bootstrap lazy.nvim if it's not already installed
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
 	local lazyrepo = "https://github.com/folke/lazy.nvim.git"
 	local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
@@ -23,22 +22,23 @@ end
 -- Prepend lazy.nvim to the runtime path
 vim.opt.rtp:prepend(lazypath)
 
--- Set leader and localleader keys before loading lazy.nvim (safe fallback if required directly)
+-- Ensure leader keys are set if this module is required directly
 vim.g.mapleader = vim.g.mapleader or " "
 vim.g.maplocalleader = vim.g.maplocalleader or "\\"
 
 require("lazy").setup({
 	spec = {
-		-- Load lightweight domain plugin modules directly (no LazyVim distro overhead)
 		{ import = "plugins" },
 	},
 	defaults = {
-		-- Keep user plugin specs lazy unless explicitly marked lazy = false
 		lazy = true,
-		version = false, -- always use the latest git commit
+		version = false,
+	},
+	ui = {
+		border = "rounded",
 	},
 	checker = {
-		enabled = false, -- Disabled: prevents background git network polling that can hang or error offline
+		enabled = false, -- Avoid background git network polling
 		notify = false,
 	},
 	change_detection = {

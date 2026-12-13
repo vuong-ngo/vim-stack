@@ -1,6 +1,6 @@
 -- ================================================
--- Script: options.lua
--- Description: This file contains Neovim options and settings, including clipboard synchronization, line numbering, indentation, search behavior, split window direction, performance optimizations, and whitespace display.
+-- File: options.lua
+-- Core editor options: clipboard, display, indentation, search, splits, undo, and diagnostics.
 -- ================================================
 
 -- Sync clipboard between OS and Neovim (safe for local and SSH sessions)
@@ -62,7 +62,7 @@ vim.opt.modeline = false -- Prevent false-positive E518 errors on text matching 
 vim.opt.autoread = true
 vim.opt.confirm = true -- Confirm dialog before closing modified files
 
--- Enable Neovim global statusline & clean empty lines (mode shown in Lualine)
+-- Global statusline and empty-line fill character (mode is rendered by statusline.lua)
 vim.opt.laststatus = 3
 vim.opt.showmode = false
 vim.opt.fillchars = { eob = " " }
@@ -78,7 +78,7 @@ vim.opt.listchars = {
 	nbsp = "␣",
 }
 
--- Diagnostics display (prioritize errors, clean inline messages, unified Nerd Font signs)
+-- Diagnostics configuration
 vim.diagnostic.config({
 	severity_sort = true,
 	signs = {
