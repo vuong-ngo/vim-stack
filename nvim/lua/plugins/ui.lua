@@ -1,6 +1,6 @@
 -- ================================================
 -- File: ui.lua
--- Colorscheme (Catppuccin Mocha), filetype icons, and inline color highlighting.
+-- Minimal UI: Catppuccin Mocha (transparent) and lazy-loaded filetype icons.
 -- ================================================
 
 return {
@@ -49,7 +49,7 @@ return {
 					TabLineFill = { bg = "NONE" },
 					TabLineSel = { bg = "NONE", fg = colors.text, bold = true },
 
-					-- 2. Snacks dashboard, picker, and explorer groups
+					-- 2. Snacks dashboard, picker, explorer, indent, statuscolumn & notifier
 					SnacksDashboardLogo1 = { fg = colors.sky, bg = "NONE" },
 					SnacksDashboardLogo2 = { fg = colors.sapphire, bg = "NONE" },
 					SnacksDashboardLogo3 = { fg = colors.blue, bg = "NONE" },
@@ -81,6 +81,21 @@ return {
 					SnacksPickerList = { bg = "NONE" },
 					SnacksPickerInput = { bg = "NONE" },
 					SnacksPickerPreview = { bg = "NONE" },
+					SnacksIndent = { fg = colors.surface1, bg = "NONE" },
+					SnacksIndentScope = { fg = colors.blue, bg = "NONE" },
+					SnacksStatusColumnMark = { fg = colors.mauve, bg = "NONE", bold = true },
+					SnacksNotifierInfo = { bg = "NONE", fg = colors.text },
+					SnacksNotifierWarn = { bg = "NONE", fg = colors.text },
+					SnacksNotifierError = { bg = "NONE", fg = colors.text },
+					SnacksNotifierDebug = { bg = "NONE", fg = colors.subtext0 },
+					SnacksNotifierTrace = { bg = "NONE", fg = colors.subtext0 },
+					SnacksNotifierBorderInfo = { bg = "NONE", fg = colors.blue },
+					SnacksNotifierBorderWarn = { bg = "NONE", fg = colors.yellow },
+					SnacksNotifierBorderError = { bg = "NONE", fg = colors.red },
+					SnacksNotifierBorderDebug = { bg = "NONE", fg = colors.overlay0 },
+					SnacksNotifierBorderTrace = { bg = "NONE", fg = colors.mauve },
+					SnacksNotifierHistory = { bg = "NONE", fg = colors.text },
+					SnacksNotifierHistoryTitle = { bg = "NONE", fg = colors.blue, bold = true },
 
 					-- 3. Diagnostics and inline hints
 					DiagnosticHint = { fg = colors.teal, bg = "NONE" },
@@ -144,41 +159,5 @@ return {
 	{
 		"nvim-tree/nvim-web-devicons",
 		lazy = true,
-	},
-
-	-- 3. Inline color preview (HEX, RGB, HSL, CSS variables, Tailwind; toggle via :HighlightColors Toggle)
-	{
-		"brenoprata10/nvim-highlight-colors",
-		ft = {
-			"css",
-			"scss",
-			"rasi",
-			"html",
-			"javascript",
-			"javascriptreact",
-			"typescript",
-			"typescriptreact",
-			"lua",
-			"json",
-			"toml",
-			"kdl",
-			"conf",
-			"ini",
-		},
-		cmd = { "HighlightColors" },
-		opts = {
-			render = "virtual", -- 'virtual': display a small colored square inline beside color codes without altering text background
-			virtual_symbol = "■",
-			virtual_symbol_prefix = "",
-			virtual_symbol_suffix = " ",
-			virtual_symbol_position = "inline",
-			enable_hex = true,
-			enable_short_hex = true,
-			enable_rgb = true,
-			enable_hsl = true,
-			enable_var_usage = true,
-			enable_named_colors = true,
-			enable_tailwind = true,
-		},
 	},
 }
