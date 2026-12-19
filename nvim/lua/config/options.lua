@@ -16,6 +16,7 @@ vim.opt.termguicolors = true
 -- Inherit terminal opacity; nonzero blend makes Catppuccin use a solid popup background.
 vim.opt.pumblend = 0
 vim.opt.winblend = 0
+vim.opt.winborder = "rounded" -- Consistent rounded borders for floating windows
 vim.opt.wrap = true
 vim.opt.linebreak = true
 vim.opt.scrolloff = 8
@@ -38,6 +39,7 @@ vim.opt.shiftround = true
 
 -- Code Formatting:
 -- Format-on-demand via <leader>cf (configured in conform.nvim); respect project .editorconfig
+vim.g.autoformat = false -- Format-on-save is opt-in via <leader>uf
 vim.g.editorconfig = true
 
 -- Search settings
@@ -50,10 +52,12 @@ vim.opt.inccommand = "split" -- Live preview for :%s search & replace in a split
 -- Split window placement: new windows open right and below
 vim.opt.splitright = true
 vim.opt.splitbelow = true
+vim.opt.splitkeep = "screen" -- Keep the current view stable when splits change
 
 -- Performance & History
 vim.opt.updatetime = 250
 vim.opt.timeoutlen = 300
+vim.opt.ttimeoutlen = 10 -- Snappier terminal key-sequence handling
 vim.opt.undofile = true -- Persistent undo history across restarts
 vim.opt.swapfile = false -- Disable swap files
 vim.opt.backup = false

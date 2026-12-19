@@ -48,12 +48,20 @@ require("lazy").setup({
 		rtp = {
 			-- disable unused built-in runtime plugins
 			disabled_plugins = {
+				"2html_plugin",
+				"getscript",
+				"getscriptPlugin",
 				"gzip",
+				"logipat",
 				"matchit",
 				"netrwPlugin",
+				"rrhelper",
+				"spellfile_plugin",
 				"tarPlugin",
 				"tohtml",
 				"tutor",
+				"vimball",
+				"vimballPlugin",
 				"zipPlugin",
 			},
 		},

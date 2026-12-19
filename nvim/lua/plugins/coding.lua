@@ -1,6 +1,6 @@
 -- ================================================
 -- File: coding.lua
--- Completion engine (blink.cmp with friendly-snippets) and auto-pairs (mini.pairs).
+-- Minimal completion engine (blink.cmp: LSP/path/buffer) and auto-pairs (mini.pairs).
 -- ================================================
 
 return {
@@ -15,12 +15,11 @@ return {
 		},
 	},
 
-	-- 2. Blink.cmp (completion engine)
+	-- 2. Blink.cmp (fast Rust completion engine without boilerplate snippet bloat)
 	{
 		"saghen/blink.cmp",
 		event = "InsertEnter",
 		version = "*",
-		dependencies = "rafamadriz/friendly-snippets",
 		opts = {
 			keymap = {
 				preset = "super-tab",
@@ -40,7 +39,7 @@ return {
 				nerd_font_variant = "mono",
 			},
 			sources = {
-				default = { "lsp", "path", "snippets", "buffer" },
+				default = { "lsp", "path", "buffer" },
 			},
 			signature = {
 				enabled = true,
