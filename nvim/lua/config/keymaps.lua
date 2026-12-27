@@ -1,6 +1,6 @@
 -- ================================================
 -- File: keymaps.lua
--- Minimal Systems Engineer keymaps organized around 5 <leader> groups:
+-- Core keymaps organized around 5 <leader> groups:
 --   <leader>f  Find & Symbols        <leader>g  Git & Diff
 --   <leader>c  Code & LSP            <leader>x  Diagnostics & Quickfix
 --   <leader>u  UI & Toggles (toggles registered via Snacks.toggle in editor.lua)
@@ -58,14 +58,19 @@ for i = 1, 9 do
 	end, i == 1 and "Jump to Buffer 1..9" or "which_key_ignore")
 end
 
--- Smart Buffer Delete (:bd / :bd! / :bdo -> Snacks.bufdelete, preserves split layout)
+-- Smart Buffer Delete (:bd / :bd! / :bd <buf> / :bdo -> Snacks.bufdelete, preserves split layout)
 vim.api.nvim_create_user_command("Bd", function(cmd)
-	if Snacks and Snacks.bufdelete then
-		Snacks.bufdelete({ force = cmd.bang })
-	else
-		vim.cmd(cmd.bang and "bdelete!" or "bdelete")
+	local target
+	if cmd.args ~= "" then
+		target = tonumber(cmd.args) or vim.fn.bufnr(cmd.args)
 	end
-end, { bang = true, desc = "Delete Buffer (Preserve Window Layout)" })
+	if Snacks and Snacks.bufdelete then
+		Snacks.bufdelete({ buf = target, force = cmd.bang })
+	else
+		local arg = cmd.args ~= "" and (" " .. cmd.args) or ""
+		vim.cmd((cmd.bang and "bdelete!" or "bdelete") .. arg)
+	end
+end, { bang = true, nargs = "?", complete = "buffer", desc = "Delete Buffer (Preserve Window Layout)" })
 
 vim.api.nvim_create_user_command("Bdo", function(cmd)
 	if Snacks and Snacks.bufdelete then
@@ -102,7 +107,7 @@ end
 
 map("n", "<leader>e", "<cmd>Lex<CR>", "Toggle Explorer (:Lex)")
 
--- Floating Terminal (Ctrl+/, <C-_> fallback; <Esc><Esc> exits terminal mode)
+-- Toggle Terminal (Ctrl+/, <C-_> fallback; <Esc><Esc> exits terminal mode)
 map({ "n", "t" }, "<C-/>", function()
 	Snacks.terminal()
 end, "Toggle Terminal")
@@ -197,8 +202,12 @@ map("n", "gy", function()
 	Snacks.picker.lsp_type_definitions()
 end, "Goto Type Definition")
 map("n", "K", function()
-	vim.lsp.buf.hover()
-end, "Hover Documentation")
+	if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/hover" }) > 0 then
+		vim.lsp.buf.hover()
+	else
+		vim.cmd("normal! K")
+	end
+end, "Hover Documentation / Keyword Help")
 
 map({ "n", "x" }, "<leader>ca", function()
 	vim.lsp.buf.code_action()
@@ -219,7 +228,7 @@ local function format_document()
 	end
 end
 
-map({ "n", "v" }, "<leader>cf", format_document, "Format Document")
+map({ "n", "x" }, "<leader>cf", format_document, "Format Document")
 map("n", "<leader>cL", "<cmd>checkhealth vim.lsp<CR>", "LSP Info / Health")
 
 -- ------------------------------------------------------------
@@ -253,10 +262,17 @@ map("n", "]e", function()
 end, "Next Error")
 
 -- ------------------------------------------------------------
--- 7. NOTIFICATIONS (<leader>u)
+-- 7. NOTIFICATIONS & OVERVIEW (<leader>u)
 -- Note: Essential toggles (<leader>uf/uh/ud/uw/ur/ug) are registered
 --       via Snacks.toggle in lua/plugins/editor.lua.
 -- ------------------------------------------------------------
+vim.api.nvim_create_user_command("Dashboard", function()
+	Snacks.dashboard.open()
+end, { desc = "Open Neovim Overview Dashboard" })
+
 map("n", "<leader>un", function()
 	Snacks.picker.notifications()
 end, "Notification History")
+map("n", "<leader>uD", function()
+	Snacks.dashboard.open()
+end, "Open Overview Dashboard")

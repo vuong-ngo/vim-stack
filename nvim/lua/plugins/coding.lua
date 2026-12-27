@@ -15,7 +15,7 @@ return {
 		},
 	},
 
-	-- 2. Blink.cmp (fast Rust completion engine without boilerplate snippet bloat)
+	-- 2. Blink.cmp (LSP, path, and buffer completion)
 	{
 		"saghen/blink.cmp",
 		event = "InsertEnter",

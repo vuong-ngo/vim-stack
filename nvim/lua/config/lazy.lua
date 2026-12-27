@@ -37,6 +37,9 @@ require("lazy").setup({
 	ui = {
 		border = "rounded",
 	},
+	rocks = {
+		enabled = false, -- None of the configured plugins require luarocks/hererocks
+	},
 	checker = {
 		enabled = false, -- Avoid background git network polling
 		notify = false,

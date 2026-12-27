@@ -117,7 +117,7 @@ return {
 				lua_ls = {
 					settings = {
 						Lua = {
-							diagnostics = { globals = { "vim" } },
+							diagnostics = { globals = { "vim", "Snacks" } },
 							hint = { enable = true },
 							workspace = { checkThirdParty = false },
 							telemetry = { enable = false },
@@ -330,13 +330,15 @@ return {
 				-- Require saving dirty buffers inside target project first
 				local open_by_path = {}
 				local dirty = {}
-				local prefix = root:gsub("/$", "") .. "/"
+				local real_root = uv.fs_realpath(root) or root
+				local prefix = real_root:gsub("/$", "") .. "/"
 				for _, b in ipairs(vim.api.nvim_list_bufs()) do
 					if vim.api.nvim_buf_is_valid(b) and vim.bo[b].buflisted then
 						local p = vim.api.nvim_buf_get_name(b)
 						if p ~= "" then
-							open_by_path[p] = b
-							if vim.bo[b].modified and p:sub(1, #prefix) == prefix then
+							local rp = uv.fs_realpath(p) or p
+							open_by_path[rp] = b
+							if vim.bo[b].modified and rp:sub(1, #prefix) == prefix then
 								table.insert(dirty, vim.fn.fnamemodify(p, ":t"))
 							end
 						end
@@ -403,7 +405,7 @@ return {
 					local item = candidates[idx]
 					idx = idx + 1
 
-					local open_buf = open_by_path[item.path]
+					local open_buf = open_by_path[uv.fs_realpath(item.path) or item.path]
 					if open_buf and vim.api.nvim_buf_is_valid(open_buf) then
 						conform.format({ bufnr = open_buf, async = true, quiet = true, lsp_format = "fallback" }, function(err, did_edit)
 							if err then

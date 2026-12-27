@@ -21,6 +21,7 @@ vim.opt.wrap = true
 vim.opt.linebreak = true
 vim.opt.scrolloff = 8
 vim.opt.sidescrolloff = 8
+vim.opt.foldcolumn = "auto:1"
 vim.opt.foldlevel = 99
 vim.opt.foldlevelstart = 99
 
@@ -69,7 +70,13 @@ vim.opt.confirm = true -- Confirm dialog before closing modified files
 -- Global statusline and empty-line fill character (mode is rendered by statusline.lua)
 vim.opt.laststatus = 3
 vim.opt.showmode = false
-vim.opt.fillchars = { eob = " " }
+vim.opt.fillchars = {
+	eob = " ",
+	foldopen = "",
+	foldclose = "",
+	fold = " ",
+	foldsep = " ",
+}
 vim.opt.shortmess:append("I")
 
 -- Whitespace display
