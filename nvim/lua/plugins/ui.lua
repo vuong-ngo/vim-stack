@@ -145,13 +145,15 @@ return {
 					PmenuSbar = { bg = "NONE" },
 					PmenuThumb = { bg = colors.overlay0 },
 
-					-- Which-Key Hints
-					WhichKey = { fg = colors.blue, bold = true },
+					-- Which-Key Hints (bottom-right popup)
+					WhichKey = { fg = colors.sapphire, bg = "NONE", bold = true },
 					WhichKeyNormal = { bg = "NONE" },
-					WhichKeyBorder = { bg = "NONE", fg = colors.blue },
-					WhichKeyDesc = { fg = colors.text },
-					WhichKeyGroup = { fg = colors.mauve },
-					WhichKeySeparator = { fg = colors.surface2 },
+					WhichKeyBorder = { bg = "NONE", fg = colors.sapphire },
+					WhichKeyTitle = { bg = "NONE", fg = colors.sapphire, bold = true },
+					WhichKeyDesc = { fg = colors.text, bg = "NONE" },
+					WhichKeyGroup = { fg = colors.mauve, bg = "NONE", bold = true },
+					WhichKeySeparator = { fg = colors.surface2, bg = "NONE" },
+					WhichKeyValue = { fg = colors.overlay0, bg = "NONE" },
 
 					-- Active line highlight
 					CursorLine = { bg = "#1e2030" },

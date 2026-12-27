@@ -158,6 +158,9 @@ end, "Document Symbols")
 map("n", "<leader>fS", function()
 	Snacks.picker.lsp_workspace_symbols()
 end, "Workspace Symbols")
+map("n", "<leader>fk", function()
+	Snacks.picker.keymaps()
+end, "Search Keymaps")
 
 -- ------------------------------------------------------------
 -- 4. GIT (<leader>g)

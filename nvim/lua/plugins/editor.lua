@@ -107,30 +107,142 @@ return {
 		end,
 	},
 
-	-- 2. Which-Key (keybinding popup, VeryLazy)
+	-- 2. Which-Key (bottom-right keybinding popup, VeryLazy)
 	{
 		"folke/which-key.nvim",
 		event = "VeryLazy",
+		keys = {
+			{
+				"<leader>?",
+				function()
+					require("which-key").show({ global = true })
+				end,
+				desc = "All Keymaps (Which-Key)",
+			},
+		},
 		opts = {
 			preset = "helix",
-			delay = 200,
+			delay = function(ctx)
+				return ctx.plugin and 0 or 200
+			end,
+			defer = function()
+				return false
+			end,
+			plugins = {
+				marks = true,
+				registers = true,
+				spelling = { enabled = true, suggestions = 20 },
+				presets = {
+					operators = true,
+					motions = true,
+					text_objects = true,
+					windows = true,
+					nav = true,
+					z = true,
+					g = true,
+				},
+			},
 			win = {
+				col = -1,
+				row = -1,
+				border = "rounded",
+				title = true,
+				title_pos = "left",
 				wo = {
 					winblend = 0,
 				},
 			},
-			defer = function(ctx)
-				if vim.list_contains({ "d", "y" }, ctx.operator) then
-					return true
-				end
-				return vim.list_contains({ "<C-V>", "V", "v" }, ctx.mode)
-			end,
 			spec = {
-				{ "<leader>c", group = "Code & LSP" },
-				{ "<leader>f", group = "Find" },
-				{ "<leader>g", group = "Git" },
-				{ "<leader>u", group = "UI & Toggles" },
-				{ "<leader>x", group = "Diagnostics & Quickfix" },
+				-- Leader groups
+				{ "<leader>c", group = "Code & LSP", icon = "󰘦 " },
+				{ "<leader>f", group = "Find", icon = " " },
+				{ "<leader>g", group = "Git", icon = " " },
+				{ "<leader>u", group = "UI & Toggles", icon = "󰔡 " },
+				{ "<leader>x", group = "Diagnostics & Quickfix", icon = "󱖫 " },
+
+				-- Built-in Vim prefix groups
+				{ "[", group = "Prev", icon = " " },
+				{ "]", group = "Next", icon = " " },
+				{ "g", group = "Goto & Comment", icon = "󰁔 " },
+				{ "z", group = "Fold & View", icon = " " },
+				{ "<C-w>", group = "Windows & Tmux", icon = " " },
+				{ "a", group = "Around", mode = { "o", "x" } },
+				{ "i", group = "Inside", mode = { "o", "x" } },
+
+				-- Built-in Vim g* commands missing from default preset
+				{
+					mode = { "n", "x" },
+					preset = true,
+					{ "gc", desc = "Comment operator" },
+					{ "gcc", desc = "Toggle line comment", mode = "n" },
+					{ "gJ", desc = "Join lines without space" },
+					{ "gj", desc = "Down (visual line)" },
+					{ "gk", desc = "Up (visual line)" },
+					{ "g0", desc = "Start of visual line" },
+					{ "g$", desc = "End of visual line" },
+					{ "g^", desc = "First non-blank (visual line)" },
+					{ "g*", desc = "Search partial word forward", mode = "n" },
+					{ "g#", desc = "Search partial word backward", mode = "n" },
+					{ "ga", desc = "Show char ASCII/hex value", mode = "n" },
+					{ "g<C-g>", desc = "Word / line / byte count" },
+					{ "gq", desc = "Format lines (text width)" },
+				},
+
+				-- Built-in Neovim 0.11+ bracket navigation ([ / ])
+				{
+					mode = "n",
+					preset = true,
+					{ "[d", desc = "Prev diagnostic" },
+					{ "]d", desc = "Next diagnostic" },
+					{ "[D", desc = "First diagnostic" },
+					{ "]D", desc = "Last diagnostic" },
+					{ "[b", desc = "Prev buffer" },
+					{ "]b", desc = "Next buffer" },
+					{ "[B", desc = "First buffer" },
+					{ "]B", desc = "Last buffer" },
+					{ "[c", desc = "Prev diff change" },
+					{ "]c", desc = "Next diff change" },
+					{ "[l", desc = "Prev location item" },
+					{ "]l", desc = "Next location item" },
+					{ "[L", desc = "First location item" },
+					{ "]L", desc = "Last location item" },
+					{ "[Q", desc = "First quickfix item" },
+					{ "]Q", desc = "Last quickfix item" },
+					{ "[t", desc = "Prev tag" },
+					{ "]t", desc = "Next tag" },
+					{ "[T", desc = "First tag" },
+					{ "]T", desc = "Last tag" },
+					{ "[a", desc = "Prev arg file" },
+					{ "]a", desc = "Next arg file" },
+					{ "[A", desc = "First arg file" },
+					{ "]A", desc = "Last arg file" },
+					{ "[<Space>", desc = "Add blank line above" },
+					{ "]<Space>", desc = "Add blank line below" },
+					{ "[i", desc = "Top of indent scope" },
+					{ "]i", desc = "Bottom of indent scope" },
+				},
+
+				-- Built-in Vim <C-w> window commands missing from default preset
+				{
+					mode = "n",
+					preset = true,
+					{ "<C-w>c", desc = "Close window" },
+					{ "<C-w>n", desc = "New empty horizontal split" },
+					{ "<C-w>p", desc = "Previous window" },
+					{ "<C-w>W", desc = "Prev window (cycle)" },
+					{ "<C-w>r", desc = "Rotate windows down/right" },
+					{ "<C-w>R", desc = "Rotate windows up/left" },
+					{ "<C-w>z", desc = "Close preview window" },
+				},
+
+				-- Extra text objects (Snacks.scope & GitSigns)
+				{
+					mode = { "o", "x" },
+					preset = true,
+					{ "ii", desc = "Inner indent scope" },
+					{ "ai", desc = "Around indent scope" },
+					{ "ih", desc = "Git hunk" },
+				},
 			},
 		},
 	},
