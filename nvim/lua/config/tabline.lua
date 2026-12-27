@@ -26,6 +26,9 @@ local FALLBACK_PALETTE = {
 	overlay0 = "#6c7086",
 	subtext0 = "#a6adc8",
 	text = "#cdd6f4",
+	sapphire = "#74c7ec",
+	lavender = "#b4befe",
+	teal = "#94e2d5",
 	blue = "#89b4fa",
 	yellow = "#f9e2af",
 	peach = "#fab387",
@@ -71,25 +74,29 @@ end
 local function apply_highlights()
 	local hl = vim.api.nvim_set_hl
 	local p = get_palette()
+	local sapphire = p.sapphire or FALLBACK_PALETTE.sapphire
+	local lavender = p.lavender or FALLBACK_PALETTE.lavender
+	local teal = p.teal or FALLBACK_PALETTE.teal
 	icon_hl_cache = {}
 
 	-- Base tabline groups (bg = NONE inherits terminal background)
 	hl(0, "TabLineFill", { bg = "NONE" })
-	hl(0, "TabLineDiv", { bg = "NONE", fg = p.overlay0 })
-	hl(0, "TabLineProject", { bg = "NONE", fg = p.blue, bold = true })
-	hl(0, "TabLineProjectName", { bg = "NONE", fg = p.subtext0, bold = true })
-	hl(0, "TabLineTrunc", { bg = "NONE", fg = p.blue, bold = true })
+	hl(0, "TabLineAccent", { bg = "NONE", fg = sapphire, bold = true })
+	hl(0, "TabLineDiv", { bg = "NONE", fg = p.surface2 })
+	hl(0, "TabLineProject", { bg = "NONE", fg = teal, bold = true })
+	hl(0, "TabLineProjectName", { bg = "NONE", fg = lavender, bold = true })
+	hl(0, "TabLineTrunc", { bg = "NONE", fg = sapphire, bold = true })
 	hl(0, "TabLineTab", { bg = "NONE", fg = p.mauve, bold = true })
-	hl(0, "TabLineCount", { bg = "NONE", fg = p.subtext0 })
-	hl(0, "TabLineModCount", { bg = "NONE", fg = p.yellow, bold = true })
+	hl(0, "TabLineCount", { bg = "NONE", fg = sapphire, bold = true })
+	hl(0, "TabLineModCount", { bg = "NONE", fg = p.peach, bold = true })
 
 	-- Active buffer
-	hl(0, "TabLineIdxSel", { bg = "NONE", fg = p.blue, bold = true })
+	hl(0, "TabLineIdxSel", { bg = "NONE", fg = sapphire, bold = true })
 	hl(0, "TabLineSel", { bg = "NONE", fg = p.text, bold = true })
-	hl(0, "TabLineModSel", { bg = "NONE", fg = p.yellow, bold = true })
+	hl(0, "TabLineModSel", { bg = "NONE", fg = p.peach, bold = true })
 	hl(0, "TabLineRoSel", { bg = "NONE", fg = p.red })
 	hl(0, "TabLineErrSel", { bg = "NONE", fg = p.red, bold = true })
-	hl(0, "TabLineWarnSel", { bg = "NONE", fg = p.yellow })
+	hl(0, "TabLineWarnSel", { bg = "NONE", fg = p.yellow, bold = true })
 
 	-- Inactive buffer
 	hl(0, "TabLineIdx", { bg = "NONE", fg = p.surface2 })
@@ -263,23 +270,23 @@ function M.render()
 			table.insert(plain, "  " .. warns)
 		end
 
-		table.insert(parts, "%#TabLineFill#   %X")
-		table.insert(plain, "   ")
+		table.insert(parts, "%#TabLineFill#  %X")
+		table.insert(plain, "  ")
 
 		local width = vim.fn.strdisplaywidth(table.concat(plain))
 		table.insert(items, { text = table.concat(parts), width = width })
 	end
 
-	-- Left-side workspace root (on windows >= 90 cols)
-	local left_prefix = "%#TabLineFill# "
-	local left_width = 1
+	-- Left-side accent bar + workspace root (on windows >= 90 cols)
+	local left_prefix = "%#TabLineAccent#▍ %#TabLineFill#"
+	local left_width = 2
 	if vim.o.columns >= 90 then
 		local cwd_name = vim.fn.fnamemodify(vim.fn.getcwd(), ":t")
 		if cwd_name ~= "" then
-			local p_plain = " 󰉋 " .. cwd_name .. "  ·  "
-			left_prefix = "%#TabLineFill# %#TabLineProject#󰉋 %#TabLineProjectName#"
+			local p_plain = "▍ 󰉋 " .. cwd_name .. " │ "
+			left_prefix = "%#TabLineAccent#▍ %#TabLineProject#󰉋 %#TabLineProjectName#"
 				.. escape_stl(cwd_name)
-				.. "  %#TabLineDiv#·  %#TabLineFill#"
+				.. " %#TabLineDiv#│ %#TabLineFill#"
 			left_width = vim.fn.strdisplaywidth(p_plain)
 		end
 	end
@@ -319,8 +326,8 @@ function M.render()
 	table.insert(right_parts, "%#TabLineCount#" .. b_label)
 	table.insert(right_plain_parts, b_label)
 
-	local right = table.concat(right_parts, div) .. " "
-	local right_width = vim.fn.strdisplaywidth(table.concat(right_plain_parts, " · ") .. " ")
+	local right = table.concat(right_parts, div) .. " %#TabLineAccent#▐%#TabLineFill#"
+	local right_width = vim.fn.strdisplaywidth(table.concat(right_plain_parts, " · ") .. " ▐")
 
 	local max_width = math.max(20, vim.o.columns - left_width - right_width - 4)
 	local start_i, end_i = cur_pos, cur_pos

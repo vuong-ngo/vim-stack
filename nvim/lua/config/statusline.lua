@@ -1,8 +1,8 @@
 -- ================================================
 -- File: statusline.lua
--- Clean square-block transparent statusline (Catppuccin Mocha):
---   Left:  [Mode] [Rec] [Git]  Icon File ●  Diagnostics
---   Right: [Search / Selection / Toggles]  [LSP · Indent · EOL] [Ln:Col · %]
+-- Transparent global statusline (Catppuccin Mocha, bg = NONE):
+--   Left:  ▍  MODE ·  branch +~- · Icon File ●  Diagnostics
+--   Right: [Search / Selection / Toggles] · 󰒋 LSP · 󰌒 Indent · UTF-8 LF · Ln:Col · % ▐
 -- ================================================
 
 local M = {}
@@ -30,12 +30,12 @@ local SPECIAL_FT = {
 }
 
 local FALLBACK_PALETTE = {
-	crust = "#11111b",
-	surface0 = "#313244",
-	surface1 = "#45475a",
+	surface2 = "#585b70",
 	overlay0 = "#6c7086",
 	subtext0 = "#a6adc8",
 	text = "#cdd6f4",
+	sapphire = "#74c7ec",
+	lavender = "#b4befe",
 	blue = "#89b4fa",
 	green = "#a6e3a1",
 	mauve = "#cba6f7",
@@ -134,58 +134,49 @@ local function get_ft_icon_hl(color)
 	return ft_icon_hl_cache[key]
 end
 
-local function block(body_hl, content)
-	return "%#" .. body_hl .. "# " .. content .. " %#StlFill#"
-end
-
 local function apply_highlights()
 	local hl = vim.api.nvim_set_hl
 	local p = get_palette()
-	local box_bg = p.surface0 or FALLBACK_PALETTE.surface0
-	local crust = p.crust or FALLBACK_PALETTE.crust
 	ft_icon_hl_cache = {}
 
-	-- Base transparent statusline bar
+	-- Base transparent statusline bar (inherits terminal background)
 	hl(0, "StatusLine", { bg = "NONE", fg = p.subtext0 })
 	hl(0, "StatusLineNC", { bg = "NONE", fg = p.overlay0 })
 	hl(0, "StlFill", { bg = "NONE" })
+	hl(0, "StlSep", { fg = p.surface2 or FALLBACK_PALETTE.surface2, bg = "NONE" })
 
-	-- Mode & position square blocks
+	-- Mode accent colors (transparent bg, bold fg)
 	local mode_colors = {
-		Normal = p.blue,
-		Insert = p.green,
-		Visual = p.mauve,
-		Replace = p.red,
-		Command = p.yellow,
-		Terminal = p.teal,
+		Normal = p.sapphire or FALLBACK_PALETTE.sapphire,
+		Insert = p.teal or FALLBACK_PALETTE.teal,
+		Visual = p.mauve or FALLBACK_PALETTE.mauve,
+		Replace = p.red or FALLBACK_PALETTE.red,
+		Command = p.peach or FALLBACK_PALETTE.peach,
+		Terminal = p.green or FALLBACK_PALETTE.green,
 	}
 	for name, col in pairs(mode_colors) do
-		hl(0, "StlMode" .. name, { fg = crust, bg = col, bold = true })
+		hl(0, "StlMode" .. name, { fg = col, bg = "NONE", bold = true })
 	end
 
-	-- Macro recording alert block
-	hl(0, "StlRec", { fg = crust, bg = p.red, bold = true })
+	-- Macro recording alert
+	hl(0, "StlRec", { fg = p.red, bg = "NONE", bold = true })
 
-	-- Subtle surface0 square blocks (Git & Metadata)
-	hl(0, "StlBox", { fg = p.subtext0, bg = box_bg })
-	hl(0, "StlBoxDiv", { fg = p.overlay0, bg = box_bg })
+	-- Git segment
+	hl(0, "StlGitBranch", { fg = p.lavender or FALLBACK_PALETTE.lavender, bg = "NONE", bold = true })
+	hl(0, "StlGitAdd", { fg = p.green, bg = "NONE", bold = true })
+	hl(0, "StlGitMod", { fg = p.yellow, bg = "NONE", bold = true })
+	hl(0, "StlGitDel", { fg = p.red, bg = "NONE", bold = true })
 
-	-- Git block internals
-	hl(0, "StlGitBranch", { fg = p.mauve, bg = box_bg, bold = true })
-	hl(0, "StlGitAdd", { fg = p.green, bg = box_bg, bold = true })
-	hl(0, "StlGitMod", { fg = p.yellow, bg = box_bg, bold = true })
-	hl(0, "StlGitDel", { fg = p.red, bg = box_bg, bold = true })
+	-- Metadata segment
+	hl(0, "StlLsp", { fg = p.teal, bg = "NONE", bold = true })
+	hl(0, "StlIndent", { fg = p.subtext0, bg = "NONE" })
+	hl(0, "StlMeta", { fg = p.overlay0, bg = "NONE" })
+	hl(0, "StlMetaWarn", { fg = p.peach, bg = "NONE", bold = true })
 
-	-- Metadata block internals
-	hl(0, "StlLsp", { fg = p.teal, bg = box_bg, bold = true })
-	hl(0, "StlIndent", { fg = p.subtext0, bg = box_bg })
-	hl(0, "StlMeta", { fg = p.overlay0, bg = box_bg })
-	hl(0, "StlMetaWarn", { fg = p.peach, bg = box_bg, bold = true })
-
-	-- Center transparent file, diagnostics & contextual badges
+	-- File, diagnostics & contextual badges
 	hl(0, "StlFile", { fg = p.text, bg = "NONE", bold = true })
 	hl(0, "StlFileSpecial", { fg = p.subtext0, bg = "NONE", bold = true })
-	hl(0, "StlFileMod", { fg = p.yellow, bg = "NONE", bold = true })
+	hl(0, "StlFileMod", { fg = p.peach, bg = "NONE", bold = true })
 	hl(0, "StlFileRo", { fg = p.red, bg = "NONE" })
 
 	hl(0, "StlDiagErr", { fg = p.red, bg = "NONE", bold = true })
@@ -196,7 +187,7 @@ local function apply_highlights()
 	hl(0, "StlSearch", { fg = p.peach, bg = "NONE", bold = true })
 	hl(0, "StlSelection", { fg = p.mauve, bg = "NONE", bold = true })
 	hl(0, "StlInlay", { fg = p.sky, bg = "NONE", bold = true })
-	hl(0, "StlFmt", { fg = p.peach, bg = "NONE", bold = true })
+	hl(0, "StlFmt", { fg = p.teal, bg = "NONE", bold = true })
 end
 
 local function escape_stl(s)
@@ -272,7 +263,7 @@ local function git_block()
 			table.insert(parts, " " .. table.concat(diffs, " "))
 		end
 	end
-	return block("StlBox", table.concat(parts))
+	return table.concat(parts)
 end
 
 local function file_icon_prefix(ft, path)
@@ -423,7 +414,7 @@ local function meta_block()
 	if #items == 0 then
 		return nil
 	end
-	return block("StlBox", table.concat(items, " %#StlBoxDiv#· "))
+	return table.concat(items, " %#StlSep#· ")
 end
 
 local function position_block(mode_hl)
@@ -446,7 +437,7 @@ local function position_block(mode_hl)
 	local body = vim.o.columns < 80
 			and string.format("%d:%d", cur_line, cur_col)
 		or string.format("%d:%d · %s", cur_line, cur_col, progress)
-	return block(mode_hl, body)
+	return "%#" .. mode_hl .. "#" .. body .. " ▐%#StlFill#"
 end
 
 function M.render()
@@ -459,13 +450,14 @@ function M.render()
 	local mode = MODE_MAP[m_code] or MODE_MAP[m_code:sub(1, 1)] or MODE_MAP.n
 	local mode_hl = MODE_HL[mode.group] or MODE_HL.normal
 	local mode_text = vim.o.columns < 80 and mode.short or (" " .. mode.label)
+	local sep = " %#StlSep#· %#StlFill#"
 
-	-- Left cluster: [Mode][Rec][Git]  Icon File ●  Diagnostics
-	local left = { "%#StlFill#" .. block(mode_hl, mode_text) }
+	-- Left cluster: ▍ Mode · [Rec] · Git · Icon File ●  Diagnostics
+	local left = { "%#" .. mode_hl .. "#▍ " .. mode_text .. "%#StlFill#" }
 
 	local rec = vim.fn.reg_recording()
 	if rec ~= "" then
-		table.insert(left, block("StlRec", "󰑋 @" .. escape_stl(rec)))
+		table.insert(left, "%#StlRec#󰑋 @" .. escape_stl(rec) .. "%#StlFill#")
 	end
 
 	local git = git_block()
@@ -473,14 +465,14 @@ function M.render()
 		table.insert(left, git)
 	end
 
-	local file_part = "  " .. file_segment(ft)
+	local file_part = file_segment(ft)
 	local diag = diag_segment()
 	if diag then
 		file_part = file_part .. "  " .. diag
 	end
 	table.insert(left, file_part)
 
-	-- Right cluster: [Contextual Badges]  [Meta][Pos]
+	-- Right cluster: [Contextual Badges] · [Meta] · Pos ▐
 	local right = {}
 	local is_special = SPECIAL_FT[ft] ~= nil or vim.bo.buftype ~= ""
 
@@ -502,7 +494,7 @@ function M.render()
 		end
 	end
 	if #badges > 0 then
-		table.insert(right, table.concat(badges, "  ") .. "  ")
+		table.insert(right, table.concat(badges, "  "))
 	end
 
 	if not is_special then
@@ -514,7 +506,7 @@ function M.render()
 
 	table.insert(right, position_block(mode_hl))
 
-	return table.concat(left) .. "%#StlFill#%<%=" .. table.concat(right)
+	return "%#StlFill#" .. table.concat(left, sep) .. "%#StlFill#%<%=" .. table.concat(right, sep)
 end
 
 function M.setup()
