@@ -82,7 +82,9 @@ Neovim 0.11+ configuration managed with `lazy.nvim` (13 plugins, lazy-loaded by 
 | `<leader>fg`               | Live grep (`rg`)              |
 | `<leader>fw` _(n/x)_       | Grep word or visual selection |
 | `<leader>f/`               | Search lines in buffer        |
-| `<leader>fs` / `<leader>fS`| Document / workspace symbols  |
+| `<leader>fs` / `<leader>fS`| Document / workspace symbols      |
+| `<leader>fk`               | Search all keymaps                |
+| `<leader>?`                | Open bottom-right Which-Key popup |
 
 ### Git (`<leader>g`)
 
