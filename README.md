@@ -6,9 +6,9 @@
 
 Editor configurations for **Vim** ([`vim/`](vim/)), **Neovim** ([`nvim/`](nvim/)), and **JetBrains IdeaVim** ([`ideavim/`](ideavim/)) with shared keybindings, Catppuccin Mocha highlights, and transparent terminal backgrounds (`bg=NONE`).
 
-- **Vim (`vim/.vimrc`)**: Single-file Vimscript configuration without external plugins, intended for SSH sessions, containers, and minimal environments.
-- **Neovim (`nvim/`)**: Modular Lua configuration built on `lazy.nvim` (15 plugins) with `snacks.nvim`, `blink.cmp`, `nvim-treesitter`, `mason.nvim`, `nvim-lspconfig`, and `conform.nvim`.
-- **IdeaVim (`ideavim/.ideavimrc`)**: Equivalent mappings for JetBrains IDEs.
+- **Vim (`vim/.vimrc`)**: Single-file Vimscript configuration without external plugins for SSH sessions, containers, and minimal environments.
+- **Neovim (`nvim/`)**: Modular Lua configuration built on `lazy.nvim` (13 plugins) with `snacks.nvim`, `blink.cmp`, `nvim-treesitter`, `mason.nvim`, `nvim-lspconfig`, and `conform.nvim`.
+- **IdeaVim (`ideavim/.ideavimrc`)**: Shared keybindings for IdeaVim.
 
 ---
 
@@ -22,7 +22,7 @@ vim-stack/
 ├── nvim/
 │   ├── init.lua            # Entry point
 │   ├── install-deps.sh     # OS dependency installer
-│   ├── lua/config/         # options, lazy, autocmds, keymaps, tmux, tabline, statusline
+│   ├── lua/config/         # options, lazy, autocmds, keymaps, tmux, tabline, statusline, dashboard
 │   ├── lua/plugins/        # ui, editor, coding, lsp
 │   └── README.md           # Neovim reference and setup
 ├── ideavim/
@@ -45,10 +45,9 @@ vim-stack/
 | `<C-w>h/j/k/l`              |     Normal      | Split + Tmux edge bridge          | Split + Tmux edge bridge                 | Split nav                 | Navigate splits and Tmux panes           |
 | `<leader>e` / `:Lex`        |  Normal / Cmd   | `:Lex` / `:Lexplore` (Netrw)      | `<leader>e` / `:Lex` (`Snacks.explorer`) | Project window            | Toggle file explorer                     |
 | `<C-p>` / `<leader>ff`      |     Normal      | `:find`                           | `Snacks.picker.files()`                  | `GotoFile`                | Find files                               |
-| `<leader>fb`                |     Normal      | `:ls` / `:b`                      | `Snacks.picker.buffers()`                | `Switcher`                | Open buffers                             |
 | `<leader>fg`                |     Normal      | `:grep` (`rg`)                    | `Snacks.picker.grep()`                   | `FindInPath`              | Search text in workspace                 |
 | `gcc` / `gc`                | Normal / Visual | `ToggleCommentNative()`           | Built-in `gcc` / `gc`                    | `set commentary`          | Toggle comments                          |
-| `<leader>cf`                |     Normal      | `FormatDocumentNative()` (`gg=G`) | `conform.format()`                       | `ReformatCode`            | Format document                          |
+| `<leader>cf`                | Normal / Visual | `FormatDocumentNative()` (`gg=G`) | `conform.format()`                       | `ReformatCode`            | Format document                          |
 | `<leader>ca`                |     Normal      | —                                 | `vim.lsp.buf.code_action()`              | `ShowIntentionActions`    | Code actions                             |
 | `<leader>cr` / `<leader>rn` |     Normal      | —                                 | `vim.lsp.buf.rename()` (`cr`)            | `RenameElement` (`rn`)    | Rename symbol                            |
 | `gd` / `gr` / `gI`          |     Normal      | `:tag` / search                   | `Snacks.picker.lsp_*`                    | Goto / FindUsages         | Definition / references / implementation |
@@ -64,7 +63,7 @@ vim-stack/
 - **Clipboard:** Synced locally (`unnamedplus`), disabled over `$SSH_CONNECTION`.
 - **Indentation:** 4 spaces (`expandtab`, `tabstop=4`, `shiftwidth=4`, `shiftround`), `.editorconfig` enabled in Neovim.
 - **Search:** `ignorecase`, `smartcase`, `incsearch`, `hlsearch`.
-- **UI:** Transparent background (`bg=NONE`), Catppuccin Mocha palette, `CursorLine` `#1e2030`, transparent statusline and buffer tabline (`◆` mode indicator, `●` modified marker, `Ln X, Col Y` position).
+- **UI:** Transparent background (`bg=NONE`), Catppuccin Mocha palette, `CursorLine` `#1e2030`, transparent tabline and statusline (`▍ ... ▐` edge accents, `●` modified marker, `Ln:Col · %` position).
 - **Files:** `noswapfile`, `nobackup`, `undofile`, `autoread`, `confirm`, `nospell`.
 
 ---
