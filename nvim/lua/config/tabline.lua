@@ -74,24 +74,24 @@ end
 local function apply_highlights()
 	local hl = vim.api.nvim_set_hl
 	local p = get_palette()
-	local sapphire = p.sapphire or FALLBACK_PALETTE.sapphire
-	local lavender = p.lavender or FALLBACK_PALETTE.lavender
-	local teal = p.teal or FALLBACK_PALETTE.teal
+	local accent = p.blue or FALLBACK_PALETTE.blue
+	local project_name = p.mauve or FALLBACK_PALETTE.mauve
+	local muted = p.overlay1 or p.overlay0
 	icon_hl_cache = {}
 
-	-- Base tabline groups (bg = NONE inherits terminal background)
+	-- Base tabline groups (bg = NONE, synced with Starship & Tmux Pastel Minimalist palette)
 	hl(0, "TabLineFill", { bg = "NONE" })
-	hl(0, "TabLineAccent", { bg = "NONE", fg = sapphire, bold = true })
+	hl(0, "TabLineAccent", { bg = "NONE", fg = accent, bold = true })
 	hl(0, "TabLineDiv", { bg = "NONE", fg = p.surface2 })
-	hl(0, "TabLineProject", { bg = "NONE", fg = teal, bold = true })
-	hl(0, "TabLineProjectName", { bg = "NONE", fg = lavender, bold = true })
-	hl(0, "TabLineTrunc", { bg = "NONE", fg = sapphire, bold = true })
+	hl(0, "TabLineProject", { bg = "NONE", fg = accent, bold = true })
+	hl(0, "TabLineProjectName", { bg = "NONE", fg = project_name, bold = true })
+	hl(0, "TabLineTrunc", { bg = "NONE", fg = accent, bold = true })
 	hl(0, "TabLineTab", { bg = "NONE", fg = p.mauve, bold = true })
-	hl(0, "TabLineCount", { bg = "NONE", fg = sapphire, bold = true })
+	hl(0, "TabLineCount", { bg = "NONE", fg = accent, bold = true })
 	hl(0, "TabLineModCount", { bg = "NONE", fg = p.peach, bold = true })
 
 	-- Active buffer
-	hl(0, "TabLineIdxSel", { bg = "NONE", fg = sapphire, bold = true })
+	hl(0, "TabLineIdxSel", { bg = "NONE", fg = accent, bold = true })
 	hl(0, "TabLineSel", { bg = "NONE", fg = p.text, bold = true })
 	hl(0, "TabLineModSel", { bg = "NONE", fg = p.peach, bold = true })
 	hl(0, "TabLineRoSel", { bg = "NONE", fg = p.red })
@@ -99,9 +99,9 @@ local function apply_highlights()
 	hl(0, "TabLineWarnSel", { bg = "NONE", fg = p.yellow, bold = true })
 
 	-- Inactive buffer
-	hl(0, "TabLineIdx", { bg = "NONE", fg = p.surface2 })
-	hl(0, "TabLineIcon", { bg = "NONE", fg = p.overlay0 })
-	hl(0, "TabLine", { bg = "NONE", fg = p.overlay0 })
+	hl(0, "TabLineIdx", { bg = "NONE", fg = muted })
+	hl(0, "TabLineIcon", { bg = "NONE", fg = muted })
+	hl(0, "TabLine", { bg = "NONE", fg = p.subtext0 })
 	hl(0, "TabLineMod", { bg = "NONE", fg = p.peach })
 	hl(0, "TabLineRo", { bg = "NONE", fg = p.red })
 	hl(0, "TabLineErr", { bg = "NONE", fg = p.red })

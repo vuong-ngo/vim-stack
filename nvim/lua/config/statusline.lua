@@ -145,14 +145,14 @@ local function apply_highlights()
 	hl(0, "StlFill", { bg = "NONE" })
 	hl(0, "StlSep", { fg = p.surface2 or FALLBACK_PALETTE.surface2, bg = "NONE" })
 
-	-- Mode accent colors (transparent bg, bold fg)
+	-- Mode accent colors (synced with Starship & Tmux Pastel Minimalist palette)
 	local mode_colors = {
-		Normal = p.sapphire or FALLBACK_PALETTE.sapphire,
-		Insert = p.teal or FALLBACK_PALETTE.teal,
+		Normal = p.blue or FALLBACK_PALETTE.blue,
+		Insert = p.green or FALLBACK_PALETTE.green,
 		Visual = p.mauve or FALLBACK_PALETTE.mauve,
 		Replace = p.red or FALLBACK_PALETTE.red,
 		Command = p.peach or FALLBACK_PALETTE.peach,
-		Terminal = p.green or FALLBACK_PALETTE.green,
+		Terminal = p.sky or FALLBACK_PALETTE.sky,
 	}
 	for name, col in pairs(mode_colors) do
 		hl(0, "StlMode" .. name, { fg = col, bg = "NONE", bold = true })
@@ -161,16 +161,16 @@ local function apply_highlights()
 	-- Macro recording alert
 	hl(0, "StlRec", { fg = p.red, bg = "NONE", bold = true })
 
-	-- Git segment
-	hl(0, "StlGitBranch", { fg = p.lavender or FALLBACK_PALETTE.lavender, bg = "NONE", bold = true })
+	-- Git segment (synced with Starship: branch=mauve, mod=yellow, add=green, del=red)
+	hl(0, "StlGitBranch", { fg = p.mauve or FALLBACK_PALETTE.mauve, bg = "NONE", bold = true })
 	hl(0, "StlGitAdd", { fg = p.green, bg = "NONE", bold = true })
 	hl(0, "StlGitMod", { fg = p.yellow, bg = "NONE", bold = true })
 	hl(0, "StlGitDel", { fg = p.red, bg = "NONE", bold = true })
 
 	-- Metadata segment
-	hl(0, "StlLsp", { fg = p.teal, bg = "NONE", bold = true })
+	hl(0, "StlLsp", { fg = p.green, bg = "NONE", bold = true })
 	hl(0, "StlIndent", { fg = p.subtext0, bg = "NONE" })
-	hl(0, "StlMeta", { fg = p.overlay0, bg = "NONE" })
+	hl(0, "StlMeta", { fg = p.overlay1 or p.overlay0, bg = "NONE" })
 	hl(0, "StlMetaWarn", { fg = p.peach, bg = "NONE", bold = true })
 
 	-- File, diagnostics & contextual badges
